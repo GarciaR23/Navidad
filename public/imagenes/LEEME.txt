@@ -1,0 +1,19 @@
+CARPETA DE IMÁGENES PERSONALIZADAS
+==================================
+
+Coloca aquí las imágenes que quieras usar para los personajes (en formato .png, .jpg, .jpeg o .webp),
+por ejemplo:
+  - snoopy.png
+  - rosita.png
+  - chopper.png
+  - grinch.png
+  - terrifier.png
+
+Luego abre `public/config.js` y cambia la URL del personaje por la ruta local, por ejemplo:
+  snoopy: 'imagenes/snoopy.png',
+  rosita: 'imagenes/rosita.png',
+  chopper: 'imagenes/chopper.png',
+  grinch: 'imagenes/grinch.png',
+  terrifier: 'imagenes/terrifier.png',
+
+También puedes guardar aquí una imagen para el diseño de la carta o música si lo prefieres.

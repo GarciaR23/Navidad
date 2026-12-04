@@ -1,0 +1,11 @@
+CARPETA DE VIDEOS DE ESPERA
+===========================
+
+1. Guarda aquí tus videos descargados (.mp4, .webm, .mov, .ogg).
+2. Para que funcionen 100% desde el frontend (incluso en hosting estático como
+   GitHub Pages o Netlify), agrégalos en `public/config.js`:
+
+   videos: [
+     'videos/video1.mp4',
+     'videos/video2.mp4',
+   ],

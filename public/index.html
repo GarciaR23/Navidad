@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Una misión especial de Navidad · Dianita</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Nunito:wght@400;600;700;800&family=Playfair+Display:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <canvas id="snow-canvas" aria-hidden="true"></canvas>
+    <div class="sky-glow" aria-hidden="true"></div>
+
+    <!-- VIDEO DE ENTRADA A PANTALLA COMPLETA (sorpresa.mp4) -->
+    <div id="intro-video-screen" class="intro-video-screen" hidden>
+      <video
+        id="intro-video-player"
+        class="intro-video-player"
+        autoplay
+        playsinline
+        preload="auto"
+      ></video>
+      <div class="intro-vignette" aria-hidden="true"></div>
+      <div id="intro-tap-overlay" class="intro-tap-overlay" hidden>
+        <button type="button" class="intro-play-circle" aria-label="Reproducir video con sonido">
+          <svg class="intro-play-triangle" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <polygon points="8,5 19,12 8,19" />
+          </svg>
+        </button>
+      </div>
+      <div class="intro-progress-track" aria-hidden="true">
+        <div id="intro-progress-fill" class="intro-progress-fill"></div>
+      </div>
+    </div>
+
+    <!-- CORTINA DE TRANSICIÓN MÁGICA ENTRE VIDEO Y CONTADOR -->
+    <div id="transition-curtain" class="transition-curtain" aria-hidden="true" hidden>
+      <span class="transition-curtain__star">✦</span>
+    </div>
+
+    <main id="app-main" class="app-main">
+      <!-- 0. CONTADOR EN TIEMPO REAL + VIDEOS DE BAILE DE FONDO + LUMI INFERIOR IZQUIERDA -->
+      <section id="scene-countdown" class="scene scene--countdown-hero" aria-labelledby="countdown-title" hidden>
+        <!-- Video de baile de fondo (aparece periódicamente con mezcla transparente) -->
+        <video
+          id="bg-dance-video"
+          class="bg-dance-video"
+          muted
+          playsinline
+          loop
+          preload="auto"
+          aria-hidden="true"
+          hidden
+        ></video>
+
+        <!-- Luces navideñas titilantes arriba -->
+        <div class="string-lights string-lights--countdown" aria-hidden="true">
+          <span class="bulb bulb--red"></span>
+          <span class="bulb bulb--gold"></span>
+          <span class="bulb bulb--green"></span>
+          <span class="bulb bulb--blue"></span>
+          <span class="bulb bulb--red"></span>
+          <span class="bulb bulb--gold"></span>
+          <span class="bulb bulb--green"></span>
+        </div>
+
+        <!-- Capa decorativa de fondo: estrellas y copos -->
+        <div class="bg-decor-layer" aria-hidden="true">
+          <span class="bg-star bg-star--1">✦</span>
+          <span class="bg-star bg-star--2">❄</span>
+          <span class="bg-star bg-star--3">✦</span>
+          <span class="bg-star bg-star--4">❄</span>
+          <span class="bg-star bg-star--5">✦</span>
+          <span class="bg-star bg-star--6">✦</span>
+        </div>
+
+        <div id="countdown-split" class="countdown-split countdown-split--no-video">
+          <!-- COLUMNA PRINCIPAL: CONTADOR 2x2 GLASSMORPHISM -->
+          <div class="carousel-column">
+            <div class="countdown-hero-panel">
+              <!-- Candado rose-gold 3D SVG -->
+              <div class="padlock-emblem" aria-hidden="true">
+                <svg class="padlock-svg" viewBox="0 0 90 90" fill="none">
+                  <defs>
+                    <linearGradient id="roseGold" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#FFE3D3" />
+                      <stop offset="50%" stop-color="#E8A598" />
+                      <stop offset="100%" stop-color="#B96D68" />
+                    </linearGradient>
+                  </defs>
+                  <path
+                    d="M30 40 V28 C30 18 60 18 60 28 V34"
+                    stroke="url(#roseGold)"
+                    stroke-width="7"
+                    stroke-linecap="round"
+                  />
+                  <rect x="22" y="38" width="46" height="36" rx="10" fill="url(#roseGold)" />
+                  <circle cx="45" cy="53" r="4.5" fill="#4A212B" />
+                  <path d="M43 55 L41 64 H49 L47 55 Z" fill="#4A212B" />
+                  <path d="M72 20 L75 27 L82 30 L75 33 L72 40 L69 33 L62 30 L69 27 Z" fill="#FFE6C7" />
+                </svg>
+              </div>
+
+              <h1 id="countdown-title" class="hero-title hero-title--rosegold">
+                Falta muy poco<br />para el día
+              </h1>
+              <p class="countdown-story countdown-story--clean">
+                Aún no puede abrirse… vuelve ese día.
+              </p>
+
+              <div
+                class="countdown-grid countdown-grid--3x1"
+                role="timer"
+                aria-live="polite"
+                aria-label="Tiempo restante"
+              >
+                <div class="countdown-box countdown-box--glass countdown-box--hero3">
+                  <span id="cd-hours" class="countdown-num">00</span>
+                  <span class="countdown-label">Horas</span>
+                </div>
+                <span class="countdown-colon" aria-hidden="true">:</span>
+                <div class="countdown-box countdown-box--glass countdown-box--hero3">
+                  <span id="cd-mins" class="countdown-num">00</span>
+                  <span class="countdown-label">Minutos</span>
+                </div>
+                <span class="countdown-colon" aria-hidden="true">:</span>
+                <div class="countdown-box countdown-box--glass countdown-box--hero3 countdown-box--pulse">
+                  <span id="cd-secs" class="countdown-num">00</span>
+                  <span class="countdown-label">Segundos</span>
+                </div>
+              </div>
+
+              <!-- Barra visual de progreso hacia el momento -->
+              <div class="wait-progress-card">
+                <div class="wait-progress-header">
+                  <span>Preparando la sorpresa…</span>
+                  <strong id="wait-progress-pct">0%</strong>
+                </div>
+                <div class="wait-progress-track">
+                  <div id="wait-progress-fill" class="wait-progress-fill"></div>
+                </div>
+              </div>
+
+              <p id="countdown-summary" class="sr-only"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- PERSONAJE GUÍA LUMI EN LA PARTE INFERIOR IZQUIERDA -->
+        <div class="guide-dock">
+          <button
+            type="button"
+            id="guide-character"
+            class="guide-character"
+            aria-label="Tocar a Lumi, tu guía navideño"
+          >
+            <img src="imagenes/lumi-guia.jpg" alt="Lumi, tu guía navideño" class="guide-img" />
+          </button>
+          <div class="guide-bubble-wrap">
+            <div id="guide-bubble" class="guide-bubble guide-bubble--dock guide-bubble--glass" aria-live="polite">
+              ¡Hola, Dianita! Soy <strong>Lumi</strong> ✨
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 1. PORTADA (SE HABILITA EL VIERNES 04/12/2026) -->
+      <section id="scene-cover" class="scene" aria-labelledby="cover-title" hidden>
+        <div class="cover-illustration" aria-hidden="true">
+          <div class="string-lights">
+            <span class="bulb bulb--red"></span>
+            <span class="bulb bulb--gold"></span>
+            <span class="bulb bulb--green"></span>
+            <span class="bulb bulb--blue"></span>
+            <span class="bulb bulb--red"></span>
+            <span class="bulb bulb--gold"></span>
+            <span class="bulb bulb--green"></span>
+          </div>
+          <svg class="winter-landscape" viewBox="0 0 800 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="660" cy="58" r="32" fill="#FCE7A2" opacity="0.92" />
+            <circle cx="672" cy="52" r="28" fill="#0B1830" />
+            <circle cx="140" cy="42" r="2.2" fill="#FFF7D6" />
+            <circle cx="240" cy="74" r="1.8" fill="#FFF7D6" />
+            <circle cx="380" cy="30" r="2.5" fill="#FFF7D6" />
+            <circle cx="510" cy="56" r="2" fill="#FFF7D6" />
+            <path d="M0 185 Q200 145 410 178 T800 172 L800 220 L0 220 Z" fill="#13294B" />
+            <path d="M0 198 Q260 165 520 194 T800 188 L800 220 L0 220 Z" fill="#E8F1FA" opacity="0.2" />
+            <polygon points="95,182 125,102 155,182" fill="#0F3D2E" />
+            <polygon points="105,145 125,85 145,145" fill="#16523E" />
+            <polygon points="620,184 652,98 684,184" fill="#0F3D2E" />
+            <polygon points="632,145 652,80 672,145" fill="#16523E" />
+            <rect x="355" y="130" width="90" height="54" rx="4" fill="#4A2C20" />
+            <polygon points="342,134 400,92 458,134" fill="#7D2027" />
+            <rect x="372" y="146" width="20" height="20" rx="2" fill="#FFD166" />
+            <rect x="408" y="146" width="20" height="20" rx="2" fill="#FFD166" />
+            <rect x="392" y="158" width="16" height="26" rx="2" fill="#2B160F" />
+          </svg>
+        </div>
+
+        <div class="card card--hero">
+          <p class="eyebrow">
+            Para <span data-cfg="nombreElla"></span> · Viernes <span data-cfg="fecha"></span> (<span data-cfg="aniversarioTexto"></span>)
+          </p>
+          <h1 id="cover-title" class="hero-title">Una misión especial de Navidad</h1>
+          <p class="hero-subtitle">
+            ¡Llegó el día! Hoy celebramos <strong data-cfg="aniversarioTexto"></strong> juntos. Completa los tres retos,
+            encuentra la llave dorada y abre tu carta para Santa.
+          </p>
+
+          <div class="actions-center">
+            <button type="button" id="btn-start" class="btn btn--primary btn--lg">
+              Comenzar la aventura
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. INTRODUCCIÓN DE LA HISTORIA -->
+      <section id="scene-story" class="scene" aria-labelledby="story-title" hidden>
+        <div class="card card--story">
+          <p class="eyebrow">Capítulo 1 · <span data-cfg="fecha"></span></p>
+          <h2 id="story-title" class="section-title">¡La llave mágica desapareció!</h2>
+
+          <div id="story-beats" class="story-beats" aria-live="polite">
+            <p class="story-beat" data-beat="0">
+              En el taller de Santa, el buzón dorado esperaba por ti, <strong data-cfg="nombreElla"></strong>...
+            </p>
+            <p class="story-beat" data-beat="1" hidden>
+              Pero la llave especial se perdió entre la nieve y solo dejó tres pequeños retos encantados.
+            </p>
+            <p class="story-beat" data-beat="2" hidden>
+              Supéralos uno a uno para encontrar la llave y desbloquear tu carta de deseos de Navidad.
+            </p>
+          </div>
+
+          <div class="story-footer">
+            <div class="beat-dots" aria-hidden="true">
+              <span class="beat-dot beat-dot--active"></span>
+              <span class="beat-dot"></span>
+              <span class="beat-dot"></span>
+            </div>
+            <button type="button" id="btn-story-next" class="btn btn--primary">Continuar</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. TRES MINI JUEGOS INTERACTIVOS -->
+      <section id="scene-games" class="scene" aria-labelledby="games-title" hidden>
+        <div class="card card--game">
+          <div class="game-header">
+            <span id="game-progress-text" class="pill-tag">Reto 1 de 3</span>
+            <div class="game-steps" aria-hidden="true">
+              <span class="game-step game-step--active" data-step="1">1</span>
+              <span class="game-step" data-step="2">2</span>
+              <span class="game-step" data-step="3">3</span>
+            </div>
+          </div>
+
+          <!-- RETO 1: CANASTA ATRAPA COPOS DE NIEVE -->
+          <div id="game-1" class="game-panel">
+            <h2 id="games-title" class="section-title">Canasta de Nieve</h2>
+            <p class="game-instruction">
+              Mueve la canasta y atrapa <strong>12 copos y regalos</strong> que caen del cielo.
+            </p>
+
+            <div class="hud-row">
+              <span class="hud-pill">Atrapados: <strong id="catch-score">0</strong> / 12</span>
+              <button type="button" id="btn-catch-restart" class="btn btn--ghost btn--sm">Reiniciar juego</button>
+            </div>
+
+            <div class="canvas-stage">
+              <canvas id="catch-canvas" width="420" height="300" aria-label="Juego de canasta atrapa copos"></canvas>
+            </div>
+
+            <div class="touch-controls-row" aria-label="Controles de la canasta">
+              <button type="button" id="btn-basket-left" class="btn btn--secondary btn--pad" aria-label="Mover izquierda">
+                ◀ Izquierda
+              </button>
+              <button type="button" id="btn-basket-right" class="btn btn--secondary btn--pad" aria-label="Mover derecha">
+                Derecha ▶
+              </button>
+            </div>
+          </div>
+
+          <!-- RETO 2: EL GUSANITO NAVIDEÑO (10 MANZANAS) -->
+          <div id="game-2" class="game-panel" hidden>
+            <h2 class="section-title">El Gusanito Navideño</h2>
+            <p class="game-instruction">
+              Guía al gusanito con gorro de Santa para comer <strong>10 manzanas</strong> sin chocar.
+            </p>
+
+            <div class="hud-row">
+              <span class="hud-pill">Manzanas: <strong id="snake-score">0</strong> / 10</span>
+              <button type="button" id="btn-snake-start" class="btn btn--secondary btn--sm">Comenzar / Reiniciar</button>
+            </div>
+
+            <div class="canvas-stage">
+              <canvas id="snake-canvas" width="320" height="320" aria-label="Juego del gusanito navideño"></canvas>
+            </div>
+
+            <div class="dpad" aria-label="Controles del gusanito">
+              <button type="button" class="dpad__btn dpad__up" data-dir="UP" aria-label="Arriba">▲</button>
+              <button type="button" class="dpad__btn dpad__left" data-dir="LEFT" aria-label="Izquierda">◀</button>
+              <button type="button" class="dpad__btn dpad__down" data-dir="DOWN" aria-label="Abajo">▼</button>
+              <button type="button" class="dpad__btn dpad__right" data-dir="RIGHT" aria-label="Derecha">▶</button>
+            </div>
+          </div>
+
+          <!-- RETO 3: ENCUENTRA LAS 7 DIFERENCIAS -->
+          <div id="game-3" class="game-panel" hidden>
+            <h2 class="section-title">Encuentra las 7 Diferencias</h2>
+            <p class="game-instruction">
+              Compara las dos escenas y <strong>toca las 7 diferencias en la imagen B</strong>.
+            </p>
+
+            <div class="hud-row">
+              <span class="hud-pill">Encontradas: <strong id="diff-score">0</strong> / 7</span>
+            </div>
+
+            <div class="diff-grid">
+              <figure class="diff-card">
+                <figcaption class="diff-caption">Imagen A (Original)</figcaption>
+                <svg class="diff-svg" viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
+                  <rect width="320" height="220" rx="12" fill="#0F2347" />
+                  <circle cx="272" cy="38" r="16" fill="#FFE89C" />
+                  <circle cx="278" cy="34" r="14" fill="#0F2347" />
+                  <path d="M0 185 Q160 165 320 185 L320 220 L0 220 Z" fill="#EBF4FF" />
+                  <rect x="88" y="156" width="16" height="28" fill="#5D3A24" />
+                  <polygon points="44,160 96,95 148,160" fill="#185C3F" />
+                  <polygon points="54,122 96,65 138,122" fill="#1E734E" />
+                  <polygon points="66,86 96,42 126,86" fill="#258A5E" />
+                  <polygon points="96,24 100,34 110,34 102,40 105,50 96,44 87,50 90,40 82,34 92,34" fill="#FFD166" />
+                  <circle cx="80" cy="135" r="7" fill="#E53935" />
+                  <circle cx="110" cy="110" r="6" fill="#FFD166" />
+                  <rect x="52" y="168" width="26" height="22" rx="3" fill="#D32F2F" />
+                  <rect x="63" y="168" width="4" height="22" fill="#FFD166" />
+                  <circle cx="220" cy="166" r="22" fill="#FFF" stroke="#C5D8EE" stroke-width="2" />
+                  <circle cx="220" cy="130" r="16" fill="#FFF" stroke="#C5D8EE" stroke-width="2" />
+                  <rect x="204" y="112" width="32" height="5" rx="2" fill="#222" />
+                  <rect x="209" y="96" width="22" height="16" rx="2" fill="#222" />
+                  <rect x="209" y="108" width="22" height="4" fill="#D32F2F" />
+                  <circle cx="214" cy="126" r="2.2" fill="#222" />
+                  <circle cx="226" cy="126" r="2.2" fill="#222" />
+                  <polygon points="220,130 235,133 220,136" fill="#FF7043" />
+                  <path d="M268 142 H282 V164 Q282 174 270 174 H260 Q255 174 255 168 Q255 162 263 162 H268 Z" fill="#D32F2F" />
+                  <rect x="266" y="138" width="18" height="6" rx="2" fill="#FFF" />
+                </svg>
+              </figure>
+
+              <figure class="diff-card">
+                <figcaption class="diff-caption">Imagen B (¡Toca las 7 diferencias!)</figcaption>
+                <svg id="diff-svg-b" class="diff-svg" viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
+                  <rect width="320" height="220" rx="12" fill="#0F2347" />
+                  <g class="diff-target" data-diff="1" tabindex="0" role="button" aria-label="Diferencia 1">
+                    <circle cx="272" cy="38" r="22" fill="transparent" />
+                  </g>
+                  <path d="M0 185 Q160 165 320 185 L320 220 L0 220 Z" fill="#EBF4FF" />
+                  <rect x="88" y="156" width="16" height="28" fill="#5D3A24" />
+                  <polygon points="44,160 96,95 148,160" fill="#185C3F" />
+                  <polygon points="54,122 96,65 138,122" fill="#1E734E" />
+                  <polygon points="66,86 96,42 126,86" fill="#258A5E" />
+                  <g class="diff-target" data-diff="2" tabindex="0" role="button" aria-label="Diferencia 2">
+                    <polygon points="96,24 100,34 110,34 102,40 105,50 96,44 87,50 90,40 82,34 92,34" fill="#64B5F6" />
+                  </g>
+                  <g class="diff-target" data-diff="3" tabindex="0" role="button" aria-label="Diferencia 3">
+                    <circle cx="80" cy="135" r="14" fill="transparent" />
+                  </g>
+                  <circle cx="110" cy="110" r="6" fill="#FFD166" />
+                  <g class="diff-target" data-diff="4" tabindex="0" role="button" aria-label="Diferencia 4">
+                    <rect x="52" y="168" width="26" height="22" rx="3" fill="#43A047" />
+                    <rect x="63" y="168" width="4" height="22" fill="#FFF" />
+                  </g>
+                  <circle cx="220" cy="166" r="22" fill="#FFF" stroke="#C5D8EE" stroke-width="2" />
+                  <circle cx="220" cy="130" r="16" fill="#FFF" stroke="#C5D8EE" stroke-width="2" />
+                  <g class="diff-target" data-diff="5" tabindex="0" role="button" aria-label="Diferencia 5">
+                    <rect x="200" y="92" width="40" height="26" fill="transparent" />
+                  </g>
+                  <circle cx="214" cy="126" r="2.2" fill="#222" />
+                  <circle cx="226" cy="126" r="2.2" fill="#222" />
+                  <g class="diff-target" data-diff="6" tabindex="0" role="button" aria-label="Diferencia 6">
+                    <circle cx="224" cy="134" r="14" fill="transparent" />
+                  </g>
+                  <g class="diff-target" data-diff="7" tabindex="0" role="button" aria-label="Diferencia 7">
+                    <rect x="250" y="135" width="40" height="44" fill="transparent" />
+                  </g>
+                </svg>
+              </figure>
+            </div>
+          </div>
+
+          <div id="game-feedback" class="game-feedback" aria-live="polite" hidden></div>
+
+          <div id="game-next-area" class="actions-center" hidden>
+            <button type="button" id="btn-next-game" class="btn btn--primary">
+              Siguiente reto
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. HALLAZGO DE LA LLAVE -->
+      <section id="scene-key" class="scene" aria-labelledby="key-title" hidden>
+        <div class="card card--key">
+          <div id="key-stage-find" class="key-stage">
+            <p class="eyebrow">¡Lo lograste, <span data-cfg="nombreElla"></span>!</p>
+            <h2 id="key-title" class="section-title">¡Apareció la llave dorada!</h2>
+            <p class="game-instruction">Toca la llave para abrir tu sobre especial.</p>
+            <div class="key-wrapper">
+              <button
+                type="button"
+                id="golden-key-btn"
+                class="golden-key-btn"
+                aria-label="Pulsar la llave dorada para abrir el sobre"
+              >
+                <svg class="golden-key-svg" viewBox="0 0 180 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="48" cy="60" r="26" stroke="#F6C95B" stroke-width="9" fill="rgba(246,201,91,0.16)" />
+                  <circle cx="48" cy="60" r="10" stroke="#FFE8A3" stroke-width="4" />
+                  <rect x="72" y="54" width="84" height="12" rx="6" fill="#F6C95B" />
+                  <rect x="124" y="64" width="10" height="20" rx="3" fill="#F6C95B" />
+                  <rect x="142" y="64" width="10" height="15" rx="3" fill="#F6C95B" />
+                  <circle cx="32" cy="24" r="3" fill="#FFF3C4" />
+                  <circle cx="152" cy="30" r="2.5" fill="#FFF3C4" />
+                  <circle cx="105" cy="96" r="2.5" fill="#FFF3C4" />
+                </svg>
+                <span class="golden-key-cta">Tocar la llave dorada</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="key-stage-unlocked" class="key-stage key-stage--unlocked" hidden>
+            <div class="envelope-reveal" aria-hidden="true">
+              <div class="envelope-body">
+                <span class="wax-seal">♥</span>
+              </div>
+            </div>
+            <h2 class="section-title">Encontraste la llave</h2>
+            <p class="personal-unlock-msg">
+              Encontraste la llave, <strong data-cfg="nombreElla"></strong>. Ahora puedes escribir tu carta de Navidad.
+            </p>
+            <div class="personal-note-box">
+              <p class="personal-note-text" data-cfg="mensajePersonal"></p>
+              <p class="personal-note-sign">— Con cariño, <span data-cfg="miNombre"></span> · <span data-cfg="fecha"></span></p>
+            </div>
+            <div class="actions-center">
+              <button type="button" id="btn-open-letter" class="btn btn--primary btn--lg">
+                Escribir mi carta para Santa
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. CARTA DE DESEOS PARA SANTA -->
+      <section id="scene-letter" class="scene" aria-labelledby="letter-title" hidden>
+        <div id="letter-custom-shell" class="letter-custom-shell">
+          <div class="letter-paper">
+            <div class="letter-paper__header">
+              <span class="letter-stamp" aria-hidden="true">★ Polo Norte · <span data-cfg="fecha"></span> ★</span>
+              <h2 id="letter-title" class="letter-title">Mi Carta de Deseos para Santa</h2>
+              <p class="letter-subtitle">
+                Agrega tus deseos uno por uno, escribe una carta libre o ambas cosas.
+              </p>
+              <p id="letter-design-ref" class="letter-design-ref" hidden></p>
+            </div>
+
+            <form id="letter-form" class="letter-form" novalidate>
+              <div class="sr-only" aria-hidden="true">
+                <label for="input-honey">No llenar este campo</label>
+                <input type="text" id="input-honey" name="honey" tabindex="-1" autocomplete="off" />
+              </div>
+
+              <div class="form-group">
+                <label for="input-name" class="form-label">Tu nombre (opcional)</label>
+                <input
+                  type="text"
+                  id="input-name"
+                  name="senderName"
+                  class="form-input"
+                  maxlength="100"
+                  placeholder="Dianita"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="input-wish" class="form-label">Lista de deseos (uno por uno)</label>
+                <div class="wish-input-row">
+                  <input
+                    type="text"
+                    id="input-wish"
+                    class="form-input"
+                    maxlength="300"
+                    placeholder="Ej. Un peluche o una cena especial..."
+                  />
+                  <button type="button" id="btn-add-wish" class="btn btn--secondary">
+                    Agregar deseo
+                  </button>
+                </div>
+                <ul id="wishes-list" class="wishes-list" aria-live="polite"></ul>
+              </div>
+
+              <div class="form-group">
+                <label for="input-free-text" class="form-label">Carta libre para Santa</label>
+                <textarea
+                  id="input-free-text"
+                  name="freeText"
+                  class="form-textarea"
+                  rows="5"
+                  maxlength="4000"
+                  placeholder="Querido Santa, este año quiero pedirte..."
+                ></textarea>
+              </div>
+
+              <div class="form-group">
+                <label for="input-extra" class="form-label">Posdata o mensaje adicional (opcional)</label>
+                <textarea
+                  id="input-extra"
+                  name="extraMessage"
+                  class="form-textarea form-textarea--sm"
+                  rows="2"
+                  maxlength="1500"
+                  placeholder="Algún detalle especial, talla, color favorito o nota secreta..."
+                ></textarea>
+              </div>
+
+              <div class="consent-box">
+                <p class="delivery-notice">
+                  Al enviarla, el contenido de tu carta se enviará por correo a
+                  <strong id="recipient-email-display">[CORREO DESTINO]</strong>.
+                </p>
+                <label class="checkbox-label">
+                  <input type="checkbox" id="input-consent" name="consent" />
+                  <span>
+                    Acepto enviar mi carta por correo a
+                    <strong id="recipient-email-consent">[CORREO DESTINO]</strong>.
+                  </span>
+                </label>
+              </div>
+
+              <div id="letter-error" class="form-error" role="alert" hidden></div>
+
+              <div class="actions-center">
+                <button type="submit" id="btn-send-letter" class="btn btn--primary btn--lg">
+                  Enviar mi carta a Santa
+                </button>
+              </div>
+            </form>
+
+            <div id="letter-success" class="letter-success" hidden>
+              <div class="flying-envelope" aria-hidden="true">✉️✨</div>
+              <h3 class="success-title">¡Tu carta ya va camino al Polo Norte!</h3>
+              <p class="success-text">
+                Santa acaba de recibir tus deseos. Feliz mes, <strong data-cfg="nombreElla"></strong>.
+              </p>
+              <p class="success-sign">Con todo mi cariño, <span data-cfg="miNombre"></span> · <span data-cfg="fecha"></span></p>
+              <div class="actions-center">
+                <button type="button" id="btn-edit-another" class="btn btn--ghost btn--sm">
+                  Volver a ver mi carta
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <audio id="bg-music" loop preload="none"></audio>
+
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
