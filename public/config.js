@@ -11,16 +11,19 @@
 window.NAVIDAD_CONFIG = {
   nombreElla: 'Dianita',
   miNombre: '[MI NOMBRE]',
-  fecha: '06/12/2026',
-  // Fecha y hora exacta en que se desbloquea la aventura (domingo 06 de diciembre al mediodía)
-  // Tip: para probar la experiencia desbloqueada antes de esa fecha, abre ?preview=1 en la URL
-  fechaDesbloqueo: '2026-12-06T12:00:00',
+  fecha: '07/12/2026',
+  // Fecha y hora exacta en que se desbloquea la aventura (lunes 07 de diciembre al mediodía)
+  // Tip: pon `modoVistaPreviaSegundaParte: true` mientras editas la segunda parte (luego déjalo en `false`)
+  // o abre ?preview=1 en la URL. Para probar la animación de "Casi pero todavía hay que esperar", abre ?test-zero=1
+  modoVistaPreviaSegundaParte: false,
+  fechaPrimeraEtapa: '2026-12-06T12:00:00',
+  fechaDesbloqueo: '2026-12-07T12:00:00',
   aniversarioTexto: '2 años, 5 meses',
   mensajePersonal:
     'Feliz mes, Dianita (2 años y 5 meses juntos). Gracias por llenar mis días de magia, risas y amor. Ahora escribe tu carta para Santa ♥',
 
-  // Música de fondo en bucle al entrar al contador
-  musicaUrl: 'sonidos/PoutPourri de Navidad.mp3',
+  // Música de fondo desactivada
+  musicaUrl: '',
 
   // Video de entrada que se reproduce antes de pasar al contador
   introVideo: 'videos/sorpresa.mp4',

@@ -109,9 +109,15 @@
               <h1 id="countdown-title" class="hero-title hero-title--rosegold">
                 Falta muy poco<br />para el día
               </h1>
-              <p class="countdown-story countdown-story--clean">
+              <p id="countdown-subtitle" class="countdown-story countdown-story--clean">
                 Aún no puede abrirse… vuelve ese día.
               </p>
+
+              <!-- Mensaje animado cuando el primer contador llega a cero -->
+              <div id="almost-there-banner" class="almost-there-banner" aria-live="polite" hidden>
+                <span class="almost-there-emoji" aria-hidden="true">🤭✨</span>
+                <p class="almost-there-text">Casi pero todavía hay que esperar</p>
+              </div>
 
               <div
                 class="countdown-grid countdown-grid--3x1"
@@ -169,62 +175,66 @@
         </div>
       </section>
 
-      <!-- 1. PORTADA (SE HABILITA EL VIERNES 04/12/2026) -->
-      <section id="scene-cover" class="scene" aria-labelledby="cover-title" hidden>
-        <div class="cover-illustration" aria-hidden="true">
-          <div class="string-lights">
-            <span class="bulb bulb--red"></span>
-            <span class="bulb bulb--gold"></span>
-            <span class="bulb bulb--green"></span>
-            <span class="bulb bulb--blue"></span>
-            <span class="bulb bulb--red"></span>
-            <span class="bulb bulb--gold"></span>
-            <span class="bulb bulb--green"></span>
-          </div>
-          <svg class="winter-landscape" viewBox="0 0 800 220" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="660" cy="58" r="32" fill="#FCE7A2" opacity="0.92" />
-            <circle cx="672" cy="52" r="28" fill="#0B1830" />
-            <circle cx="140" cy="42" r="2.2" fill="#FFF7D6" />
-            <circle cx="240" cy="74" r="1.8" fill="#FFF7D6" />
-            <circle cx="380" cy="30" r="2.5" fill="#FFF7D6" />
-            <circle cx="510" cy="56" r="2" fill="#FFF7D6" />
-            <path d="M0 185 Q200 145 410 178 T800 172 L800 220 L0 220 Z" fill="#13294B" />
-            <path d="M0 198 Q260 165 520 194 T800 188 L800 220 L0 220 Z" fill="#E8F1FA" opacity="0.2" />
-            <polygon points="95,182 125,102 155,182" fill="#0F3D2E" />
-            <polygon points="105,145 125,85 145,145" fill="#16523E" />
-            <polygon points="620,184 652,98 684,184" fill="#0F3D2E" />
-            <polygon points="632,145 652,80 672,145" fill="#16523E" />
-            <rect x="355" y="130" width="90" height="54" rx="4" fill="#4A2C20" />
-            <polygon points="342,134 400,92 458,134" fill="#7D2027" />
-            <rect x="372" y="146" width="20" height="20" rx="2" fill="#FFD166" />
-            <rect x="408" y="146" width="20" height="20" rx="2" fill="#FFD166" />
-            <rect x="392" y="158" width="16" height="26" rx="2" fill="#2B160F" />
-          </svg>
+      <!-- 1. PORTADA DESBLOQUEADA (SE HABILITA EL LUNES 07/12/2026 AL MEDIODÍA) -->
+      <section id="scene-cover" class="scene scene--cover-hero" aria-labelledby="cover-title" hidden>
+        <div class="string-lights string-lights--countdown" aria-hidden="true">
+          <span class="bulb bulb--red"></span>
+          <span class="bulb bulb--gold"></span>
+          <span class="bulb bulb--green"></span>
+          <span class="bulb bulb--blue"></span>
+          <span class="bulb bulb--red"></span>
+          <span class="bulb bulb--gold"></span>
+          <span class="bulb bulb--green"></span>
         </div>
 
-        <div class="card card--hero">
-          <p class="eyebrow">
-            Para <span data-cfg="nombreElla"></span> · Viernes <span data-cfg="fecha"></span> (<span data-cfg="aniversarioTexto"></span>)
-          </p>
-          <h1 id="cover-title" class="hero-title">Una misión especial de Navidad</h1>
-          <p class="hero-subtitle">
-            ¡Llegó el día! Hoy celebramos <strong data-cfg="aniversarioTexto"></strong> juntos. Completa los tres retos,
-            encuentra la llave dorada y abre tu carta para Santa.
+        <div class="card card--hero card--hero-unlock">
+          <div class="unlock-emblem" aria-hidden="true">🎁✨</div>
+          <h1 id="cover-title" class="hero-title hero-title--rosegold">
+            ¡Por fin llegó el día, <span data-cfg="nombreElla"></span>!
+          </h1>
+          <p class="hero-subtitle hero-subtitle--warm">
+            La espera terminó. Alguien preparó esta pequeña aventura navideña solo para ti. ¿Lista para descubrir la
+            sorpresa?
           </p>
 
+          <div class="cover-guide-mini">
+            <img src="imagenes/lumi-guia.jpg" alt="Lumi" class="cover-guide-mini__img" />
+            <span class="cover-guide-mini__bubble">¡Ahora sí! Toca abajo para empezar 🎀</span>
+          </div>
+
           <div class="actions-center">
-            <button type="button" id="btn-start" class="btn btn--primary btn--lg">
-              Comenzar la aventura
+            <button type="button" id="btn-start" class="btn btn--primary btn--lg btn--glow">
+              Comenzar la aventura ✨
             </button>
           </div>
         </div>
       </section>
 
       <!-- 2. INTRODUCCIÓN DE LA HISTORIA -->
-      <section id="scene-story" class="scene" aria-labelledby="story-title" hidden>
-        <div class="card card--story">
-          <p class="eyebrow">Capítulo 1 · <span data-cfg="fecha"></span></p>
-          <h2 id="story-title" class="section-title">¡La llave mágica desapareció!</h2>
+      <section id="scene-story" class="scene scene--story-hero" aria-labelledby="story-title" hidden>
+        <div class="string-lights string-lights--countdown" aria-hidden="true">
+          <span class="bulb bulb--red"></span>
+          <span class="bulb bulb--gold"></span>
+          <span class="bulb bulb--green"></span>
+          <span class="bulb bulb--blue"></span>
+          <span class="bulb bulb--red"></span>
+          <span class="bulb bulb--gold"></span>
+          <span class="bulb bulb--green"></span>
+        </div>
+
+        <div class="bg-decor-layer" aria-hidden="true">
+          <span class="bg-star bg-star--1">✦</span>
+          <span class="bg-star bg-star--2">❄</span>
+          <span class="bg-star bg-star--3">✦</span>
+          <span class="bg-star bg-star--4">❄</span>
+          <span class="bg-star bg-star--5">✦</span>
+          <span class="bg-star bg-star--6">✦</span>
+        </div>
+
+        <div class="card card--story card--story-luxe">
+          <div class="unlock-emblem" aria-hidden="true">🗝️✨</div>
+          <p class="eyebrow eyebrow--champagne">Capítulo 1</p>
+          <h2 id="story-title" class="hero-title hero-title--rosegold story-title--luxe">¡La llave mágica desapareció!</h2>
 
           <div id="story-beats" class="story-beats" aria-live="polite">
             <p class="story-beat" data-beat="0">
@@ -244,7 +254,7 @@
               <span class="beat-dot"></span>
               <span class="beat-dot"></span>
             </div>
-            <button type="button" id="btn-story-next" class="btn btn--primary">Continuar</button>
+            <button type="button" id="btn-story-next" class="btn btn--primary btn--glow">Continuar →</button>
           </div>
         </div>
       </section>
@@ -567,8 +577,6 @@
         </div>
       </section>
     </main>
-
-    <audio id="bg-music" loop preload="none"></audio>
 
     <script src="config.js"></script>
     <script src="app.js"></script>

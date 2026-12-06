@@ -20,9 +20,7 @@
   };
 
   let state = loadState();
-  let musicPlaying = false;
   let audioCtx = null;
-  let musicBoxTimer = null;
   let countdownTimer = null;
 
   // Referencias DOM
@@ -47,9 +45,10 @@
   const cdMinsEl = document.getElementById('cd-mins');
   const cdSecsEl = document.getElementById('cd-secs');
   const cdSummaryEl = document.getElementById('countdown-summary');
+  const countdownGridEl = document.querySelector('.countdown-grid--3x1');
+  const almostThereBanner = document.getElementById('almost-there-banner');
   const waitProgressPct = document.getElementById('wait-progress-pct');
   const waitProgressFill = document.getElementById('wait-progress-fill');
-  const bgMusicEl = document.getElementById('bg-music');
 
   // Portada e historia
   const btnStart = document.getElementById('btn-start');
@@ -187,6 +186,18 @@
     osc.stop(now + duration + 0.02);
   }
 
+  const campanaAudio = new Audio('sonidos/Campana.mp3');
+  campanaAudio.volume = 0.55;
+
+  function playCampana() {
+    try {
+      campanaAudio.currentTime = 0;
+      campanaAudio.play().catch(() => {});
+    } catch {
+      // Fallback silencioso
+    }
+  }
+
   function playSfx(kind) {
     if (kind === 'advance') {
       playNote(523.25, 0.16, 0, 0.06);
@@ -195,6 +206,7 @@
       playNote(659.25, 0.12, 0, 0.06);
       playNote(880, 0.16, 0.06, 0.06);
     } else if (kind === 'success') {
+      playCampana();
       playNote(523.25, 0.18, 0, 0.07);
       playNote(659.25, 0.18, 0.1, 0.07);
       playNote(783.99, 0.32, 0.2, 0.08);
@@ -202,60 +214,15 @@
       playNote(280, 0.18, 0, 0.05, 'triangle');
       playNote(230, 0.22, 0.12, 0.05, 'triangle');
     } else if (kind === 'unlock') {
+      playCampana();
       [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
         playNote(f, 0.3, idx * 0.09, 0.07);
       });
     }
   }
 
-  function startMusicBoxFallback() {
-    if (musicBoxTimer) clearInterval(musicBoxTimer);
-    const melody = [659.25, 659.25, 659.25, 659.25, 659.25, 659.25, 659.25, 783.99, 523.25, 587.33, 659.25];
-    let idx = 0;
-    const tick = () => {
-      if (!musicPlaying) return;
-      const ctx = ensureAudioContext();
-      if (ctx) {
-        const now = ctx.currentTime;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(melody[idx % melody.length], now);
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(0.028, now + 0.03);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.48);
-      }
-      idx += 1;
-    };
-    tick();
-    musicBoxTimer = window.setInterval(tick, 520);
-  }
-
-  async function startMusicOnce() {
-    if (musicPlaying) return;
-    musicPlaying = true;
-    const hasCustomUrl = CFG.musicaUrl && CFG.musicaUrl !== '[LINK O ARCHIVO DE MÚSICA]';
-
-    if (hasCustomUrl) {
-      const encodedUrl = encodeURI(CFG.musicaUrl);
-      if (!bgMusicEl.src || !bgMusicEl.src.endsWith(encodedUrl)) {
-        bgMusicEl.src = encodedUrl;
-      }
-      bgMusicEl.loop = true;
-      bgMusicEl.volume = 1;
-      try {
-        await bgMusicEl.play();
-      } catch {
-        // Si el navegador aún requiere un toque, reintentar al primer clic en la pantalla
-        musicPlaying = false;
-      }
-    } else {
-      startMusicBoxFallback();
-    }
+  function startMusicOnce() {
+    // Música de fondo eliminada a petición del usuario
   }
 
   // -----------------------------
@@ -366,28 +333,90 @@
     });
   }
 
-  if (scenes.countdown) {
-    scenes.countdown.addEventListener('pointerdown', (e) => {
+  [scenes.countdown, scenes.cover, scenes.story].forEach((sc) => {
+    if (!sc) return;
+    sc.addEventListener('pointerdown', (e) => {
       if (e.target.closest('button, video, a, input')) return;
       startMusicOnce();
       spawnSparkles(e.clientX, e.clientY);
     });
-  }
+  });
 
   function isAdventureUnlocked() {
+    if (CFG.modoVistaPreviaSegundaParte === true) return true;
     const params = new URLSearchParams(window.location.search);
-    if (params.get('preview') === '1') return true;
+    const preview = params.get('preview');
+    if (preview && preview !== '0' && preview !== 'false') return true;
     if (!CFG.fechaDesbloqueo) return true;
     const targetMs = new Date(CFG.fechaDesbloqueo).getTime();
     if (Number.isNaN(targetMs)) return true;
     return Date.now() >= targetMs;
   }
 
-  function updateCountdownTick() {
-    const targetMs = new Date(CFG.fechaDesbloqueo).getTime();
-    const diff = targetMs - Date.now();
+  const ALMOST_SEEN_KEY = 'mision_navidad_casi_dec06_v1';
+  let almostTransitionRunning = false;
+  let almostPlayedThisLoad = false;
 
-    if (diff <= 0) {
+  function triggerAlmostThereTransition() {
+    if (almostTransitionRunning) return;
+    almostTransitionRunning = true;
+    try {
+      localStorage.setItem(ALMOST_SEEN_KEY, '1');
+    } catch {
+      // Ignorar
+    }
+
+    if (countdownGridEl) countdownGridEl.hidden = true;
+    if (almostThereBanner) almostThereBanner.hidden = false;
+    playSfx('unlock');
+    triggerGuideJump('¡Casi! Pero todavía hay que esperar un poquito más 🤭✨');
+
+    setTimeout(() => {
+      if (almostThereBanner) almostThereBanner.hidden = true;
+      if (countdownGridEl) {
+        countdownGridEl.hidden = false;
+        countdownGridEl.classList.remove('timer-rebound-anim');
+        void countdownGridEl.offsetWidth;
+        countdownGridEl.classList.add('timer-rebound-anim');
+      }
+      almostTransitionRunning = false;
+      updateCountdownTick();
+    }, 3800);
+  }
+
+  function updateCountdownTick() {
+    if (almostTransitionRunning) return;
+
+    const params = new URLSearchParams(window.location.search);
+    const forceTestZero = params.get('test-zero') === '1';
+    const firstStageMs = CFG.fechaPrimeraEtapa ? new Date(CFG.fechaPrimeraEtapa).getTime() : 0;
+    const finalTargetMs = new Date(CFG.fechaDesbloqueo).getTime();
+    const nowMs = Date.now();
+
+    if (forceTestZero && !almostPlayedThisLoad) {
+      almostPlayedThisLoad = true;
+      triggerAlmostThereTransition();
+      return;
+    }
+
+    const inFirstStage = firstStageMs > 0 && nowMs < firstStageMs;
+    if (!inFirstStage && firstStageMs > 0 && nowMs < finalTargetMs) {
+      let alreadySawAlmost = false;
+      try {
+        alreadySawAlmost = localStorage.getItem(ALMOST_SEEN_KEY) === '1';
+      } catch {
+        alreadySawAlmost = false;
+      }
+      if (!alreadySawAlmost) {
+        triggerAlmostThereTransition();
+        return;
+      }
+    }
+
+    const activeTargetMs = inFirstStage ? firstStageMs : finalTargetMs;
+    const diff = activeTargetMs - nowMs;
+
+    if (!inFirstStage && diff <= 0) {
       if (countdownTimer) {
         clearInterval(countdownTimer);
         countdownTimer = null;
@@ -397,7 +426,7 @@
       return;
     }
 
-    const totalSecs = Math.floor(diff / 1000);
+    const totalSecs = Math.max(0, Math.floor(diff / 1000));
     const totalHours = Math.floor(totalSecs / 3600);
     const mins = Math.floor((totalSecs % 3600) / 60);
     const secs = totalSecs % 60;
@@ -411,9 +440,11 @@
       cdSecsEl.classList.add('countdown-num--tick');
     }
 
-    const startMs = new Date('2026-12-04T00:00:00').getTime();
-    const span = Math.max(1, targetMs - startMs);
-    const pct = Math.max(2, Math.min(99, Math.round(((Date.now() - startMs) / span) * 100)));
+    const startMs = inFirstStage
+      ? new Date('2026-12-04T00:00:00').getTime()
+      : firstStageMs;
+    const span = Math.max(1, activeTargetMs - startMs);
+    const pct = Math.max(2, Math.min(99, Math.round(((nowMs - startMs) / span) * 100)));
     if (waitProgressPct) waitProgressPct.textContent = `${pct}%`;
     if (waitProgressFill) waitProgressFill.style.width = `${pct}%`;
 
@@ -431,6 +462,10 @@
   // -----------------------------
   function renderScene() {
     const unlocked = isAdventureUnlocked();
+    const previewParam = new URLSearchParams(window.location.search).get('preview');
+    if (unlocked && previewParam && scenes[previewParam]) {
+      state.scene = previewParam;
+    }
     const activeScene = unlocked ? state.scene : 'countdown';
 
     Object.entries(scenes).forEach(([key, el]) => {
