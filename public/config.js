@@ -16,8 +16,8 @@ window.NAVIDAD_CONFIG = {
   mensajePersonal:
     'Feliz mes, Dianita (2 años y 5 meses juntos). Gracias por llenar mis días de magia, risas y amor. Ahora escribe tu carta para Santa ♥',
 
-  // Música de fondo desactivada
-  musicaUrl: '',
+  // Música de fondo navideña
+  musicaUrl: 'sonidos/PoutPourri de Navidad.mp3',
 
   // Referencia o archivo del diseño personalizado de la carta
   disenoCartaReferencia: '[DESCRIPCIÓN O ARCHIVO DEL DISEÑO]',

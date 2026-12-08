@@ -129,7 +129,10 @@
   const inputHoney = document.getElementById('input-honey');
   const letterError = document.getElementById('letter-error');
   const btnSendLetter = document.getElementById('btn-send-letter');
+  const btnThanksFinale = document.getElementById('btn-thanks-finale');
   const btnEditAnother = document.getElementById('btn-edit-another');
+  const finaleDanceOverlay = document.getElementById('finale-dance-overlay');
+  const finaleDancePlayer = document.getElementById('finale-dance-player');
   const letterDesignRef = document.getElementById('letter-design-ref');
 
   // -----------------------------
@@ -252,9 +255,36 @@
     }
   }
 
-  function startMusicOnce() {
-    // Música de fondo eliminada a petición del usuario
+  const bgMusic = CFG.musicaUrl ? new Audio(encodeURI(CFG.musicaUrl)) : null;
+  if (bgMusic) {
+    bgMusic.loop = true;
+    bgMusic.volume = 0.28;
   }
+  let bgMusicPausedForVideo = false;
+
+  function startMusicOnce() {
+    if (!bgMusic || bgMusicPausedForVideo) return;
+    if (bgMusic.paused) {
+      bgMusic.play().catch(() => {});
+    }
+  }
+
+  function pauseBgMusicForVideo() {
+    bgMusicPausedForVideo = true;
+    if (bgMusic && !bgMusic.paused) {
+      bgMusic.pause();
+    }
+  }
+
+  function resumeBgMusicAfterVideo() {
+    bgMusicPausedForVideo = false;
+    if (bgMusic && bgMusic.paused) {
+      bgMusic.play().catch(() => {});
+    }
+  }
+
+  document.addEventListener('pointerdown', startMusicOnce, { passive: true });
+  document.addEventListener('keydown', startMusicOnce, { passive: true });
 
   // -----------------------------
   // Portada: Diálogo de bienvenida estilo novela visual con Lumi
@@ -1678,6 +1708,7 @@
       state.keyUnlocked = true;
       saveState();
       renderKeyScene();
+      resumeBgMusicAfterVideo();
       playSfx('unlock');
 
       if (keyStageUnlocked) {
@@ -1707,6 +1738,7 @@
     }
     chestVideoFinished = false;
     stopChestVideoWatchdog();
+    pauseBgMusicForVideo();
     chestVideoOverlay.classList.remove('chest-video-overlay--out');
     chestVideoOverlay.hidden = false;
     if (chestVideoPlayer.currentTime > 0) {
@@ -2164,6 +2196,22 @@
       btnSendLetter.textContent = 'Enviar mi carta a Santa';
     }
   });
+
+  if (btnThanksFinale) {
+    btnThanksFinale.addEventListener('click', () => {
+      startMusicOnce();
+      playSfx('unlock');
+      if (finaleDanceOverlay) {
+        finaleDanceOverlay.hidden = false;
+      }
+      if (finaleDancePlayer) {
+        finaleDancePlayer.currentTime = 0;
+        finaleDancePlayer.loop = true;
+        finaleDancePlayer.play().catch(() => {});
+      }
+      spawnSparkles(window.innerWidth / 2, window.innerHeight / 2);
+    });
+  }
 
   btnEditAnother.addEventListener('click', () => {
     state.letterSent = false;
