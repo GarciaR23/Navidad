@@ -16,202 +16,12 @@
     <canvas id="snow-canvas" aria-hidden="true"></canvas>
     <div class="sky-glow" aria-hidden="true"></div>
 
-    <!-- VIDEO DE ENTRADA A PANTALLA COMPLETA (sorpresa.mp4) -->
-    <div id="intro-video-screen" class="intro-video-screen" hidden>
-      <video
-        id="intro-video-player"
-        class="intro-video-player"
-        autoplay
-        playsinline
-        preload="auto"
-      ></video>
-      <div class="intro-vignette" aria-hidden="true"></div>
-      <div id="intro-tap-overlay" class="intro-tap-overlay" hidden>
-        <button type="button" class="intro-play-circle" aria-label="Reproducir video con sonido">
-          <svg class="intro-play-triangle" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <polygon points="8,5 19,12 8,19" />
-          </svg>
-        </button>
-      </div>
-      <div class="intro-progress-track" aria-hidden="true">
-        <div id="intro-progress-fill" class="intro-progress-fill"></div>
-      </div>
-    </div>
-
-    <!-- CORTINA DE TRANSICIÓN MÁGICA ENTRE VIDEO Y CONTADOR -->
-    <div id="transition-curtain" class="transition-curtain" aria-hidden="true" hidden>
-      <span class="transition-curtain__star">✦</span>
-    </div>
-
     <main id="app-main" class="app-main">
-      <!-- 0. CONTADOR EN TIEMPO REAL + VIDEOS DE BAILE DE FONDO + LUMI INFERIOR IZQUIERDA -->
-      <section id="scene-countdown" class="scene scene--countdown-hero" aria-labelledby="countdown-title" hidden>
-        <!-- Video de baile de fondo (aparece periódicamente con mezcla transparente) -->
-        <video
-          id="bg-dance-video"
-          class="bg-dance-video"
-          muted
-          playsinline
-          loop
-          preload="auto"
-          aria-hidden="true"
-          hidden
-        ></video>
+      <!-- 1. PORTADA PRINCIPAL: TUTORIAL GUIADO CON LUMI -->
+      <section id="scene-cover" class="scene scene--cover-vn" aria-label="Bienvenida de Lumi" hidden>
+        <div class="cover-cabin-bg" aria-hidden="true"></div>
+        <div class="cover-cabin-scrim" aria-hidden="true"></div>
 
-        <!-- Luces navideñas titilantes arriba -->
-        <div class="string-lights string-lights--countdown" aria-hidden="true">
-          <span class="bulb bulb--red"></span>
-          <span class="bulb bulb--gold"></span>
-          <span class="bulb bulb--green"></span>
-          <span class="bulb bulb--blue"></span>
-          <span class="bulb bulb--red"></span>
-          <span class="bulb bulb--gold"></span>
-          <span class="bulb bulb--green"></span>
-        </div>
-
-        <!-- Capa decorativa de fondo: estrellas y copos -->
-        <div class="bg-decor-layer" aria-hidden="true">
-          <span class="bg-star bg-star--1">✦</span>
-          <span class="bg-star bg-star--2">❄</span>
-          <span class="bg-star bg-star--3">✦</span>
-          <span class="bg-star bg-star--4">❄</span>
-          <span class="bg-star bg-star--5">✦</span>
-          <span class="bg-star bg-star--6">✦</span>
-        </div>
-
-        <div id="countdown-split" class="countdown-split countdown-split--no-video">
-          <!-- COLUMNA PRINCIPAL: CONTADOR 2x2 GLASSMORPHISM -->
-          <div class="carousel-column">
-            <div class="countdown-hero-panel">
-              <!-- Candado rose-gold 3D SVG -->
-              <div class="padlock-emblem" aria-hidden="true">
-                <svg class="padlock-svg" viewBox="0 0 90 90" fill="none">
-                  <defs>
-                    <linearGradient id="roseGold" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stop-color="#FFE3D3" />
-                      <stop offset="50%" stop-color="#E8A598" />
-                      <stop offset="100%" stop-color="#B96D68" />
-                    </linearGradient>
-                  </defs>
-                  <path
-                    d="M30 40 V28 C30 18 60 18 60 28 V34"
-                    stroke="url(#roseGold)"
-                    stroke-width="7"
-                    stroke-linecap="round"
-                  />
-                  <rect x="22" y="38" width="46" height="36" rx="10" fill="url(#roseGold)" />
-                  <circle cx="45" cy="53" r="4.5" fill="#4A212B" />
-                  <path d="M43 55 L41 64 H49 L47 55 Z" fill="#4A212B" />
-                  <path d="M72 20 L75 27 L82 30 L75 33 L72 40 L69 33 L62 30 L69 27 Z" fill="#FFE6C7" />
-                </svg>
-              </div>
-
-              <h1 id="countdown-title" class="hero-title hero-title--rosegold">
-                Falta muy poco<br />para el día
-              </h1>
-              <p id="countdown-subtitle" class="countdown-story countdown-story--clean">
-                Aún no puede abrirse… vuelve ese día.
-              </p>
-
-              <!-- Mensaje animado cuando el primer contador llega a cero -->
-              <div id="almost-there-banner" class="almost-there-banner" aria-live="polite" hidden>
-                <span class="almost-there-emoji" aria-hidden="true">🤭✨</span>
-                <p class="almost-there-text">Casi pero todavía hay que esperar</p>
-              </div>
-
-              <div
-                class="countdown-grid countdown-grid--3x1"
-                role="timer"
-                aria-live="polite"
-                aria-label="Tiempo restante"
-              >
-                <div class="countdown-box countdown-box--glass countdown-box--hero3">
-                  <span id="cd-hours" class="countdown-num">00</span>
-                  <span class="countdown-label">Horas</span>
-                </div>
-                <span class="countdown-colon" aria-hidden="true">:</span>
-                <div class="countdown-box countdown-box--glass countdown-box--hero3">
-                  <span id="cd-mins" class="countdown-num">00</span>
-                  <span class="countdown-label">Minutos</span>
-                </div>
-                <span class="countdown-colon" aria-hidden="true">:</span>
-                <div class="countdown-box countdown-box--glass countdown-box--hero3 countdown-box--pulse">
-                  <span id="cd-secs" class="countdown-num">00</span>
-                  <span class="countdown-label">Segundos</span>
-                </div>
-              </div>
-
-              <!-- Barra visual de progreso hacia el momento -->
-              <div class="wait-progress-card">
-                <div class="wait-progress-header">
-                  <span>Preparando la sorpresa…</span>
-                  <strong id="wait-progress-pct">0%</strong>
-                </div>
-                <div class="wait-progress-track">
-                  <div id="wait-progress-fill" class="wait-progress-fill"></div>
-                </div>
-              </div>
-
-              <p id="countdown-summary" class="sr-only"></p>
-            </div>
-          </div>
-        </div>
-
-        <!-- PERSONAJE GUÍA LUMI EN LA PARTE INFERIOR IZQUIERDA -->
-        <div class="guide-dock">
-          <button
-            type="button"
-            id="guide-character"
-            class="guide-character"
-            aria-label="Tocar a Lumi, tu guía navideño"
-          >
-            <img src="imagenes/lumi-guia.jpg" alt="Lumi, tu guía navideño" class="guide-img" />
-          </button>
-          <div class="guide-bubble-wrap">
-            <div id="guide-bubble" class="guide-bubble guide-bubble--dock guide-bubble--glass" aria-live="polite">
-              ¡Hola, Dianita! Soy <strong>Lumi</strong> ✨
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 1. PORTADA DESBLOQUEADA (SE HABILITA EL LUNES 07/12/2026 AL MEDIODÍA) -->
-      <section id="scene-cover" class="scene scene--cover-hero" aria-labelledby="cover-title" hidden>
-        <div class="string-lights string-lights--countdown" aria-hidden="true">
-          <span class="bulb bulb--red"></span>
-          <span class="bulb bulb--gold"></span>
-          <span class="bulb bulb--green"></span>
-          <span class="bulb bulb--blue"></span>
-          <span class="bulb bulb--red"></span>
-          <span class="bulb bulb--gold"></span>
-          <span class="bulb bulb--green"></span>
-        </div>
-
-        <div class="card card--hero card--hero-unlock">
-          <div class="unlock-emblem" aria-hidden="true">🎁✨</div>
-          <h1 id="cover-title" class="hero-title hero-title--rosegold">
-            ¡Por fin llegó el día, <span data-cfg="nombreElla"></span>!
-          </h1>
-          <p class="hero-subtitle hero-subtitle--warm">
-            La espera terminó. Alguien preparó esta pequeña aventura navideña solo para ti. ¿Lista para descubrir la
-            sorpresa?
-          </p>
-
-          <div class="cover-guide-mini">
-            <img src="imagenes/lumi-guia.jpg" alt="Lumi" class="cover-guide-mini__img" />
-            <span class="cover-guide-mini__bubble">¡Ahora sí! Toca abajo para empezar 🎀</span>
-          </div>
-
-          <div class="actions-center">
-            <button type="button" id="btn-start" class="btn btn--primary btn--lg btn--glow">
-              Comenzar la aventura ✨
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- 2. INTRODUCCIÓN DE LA HISTORIA -->
-      <section id="scene-story" class="scene scene--story-hero" aria-labelledby="story-title" hidden>
         <div class="string-lights string-lights--countdown" aria-hidden="true">
           <span class="bulb bulb--red"></span>
           <span class="bulb bulb--gold"></span>
@@ -231,102 +41,124 @@
           <span class="bg-star bg-star--6">✦</span>
         </div>
 
-        <div class="card card--story card--story-luxe">
-          <div class="unlock-emblem" aria-hidden="true">🗝️✨</div>
-          <p class="eyebrow eyebrow--champagne">Capítulo 1</p>
-          <h2 id="story-title" class="hero-title hero-title--rosegold story-title--luxe">¡La llave mágica desapareció!</h2>
-
-          <div id="story-beats" class="story-beats" aria-live="polite">
-            <p class="story-beat" data-beat="0">
-              En el taller de Santa, el buzón dorado esperaba por ti, <strong data-cfg="nombreElla"></strong>...
-            </p>
-            <p class="story-beat" data-beat="1" hidden>
-              Pero la llave especial se perdió entre la nieve y solo dejó tres pequeños retos encantados.
-            </p>
-            <p class="story-beat" data-beat="2" hidden>
-              Supéralos uno a uno para encontrar la llave y desbloquear tu carta de deseos de Navidad.
-            </p>
-          </div>
-
-          <div class="story-footer">
-            <div class="beat-dots" aria-hidden="true">
-              <span class="beat-dot beat-dot--active"></span>
-              <span class="beat-dot"></span>
-              <span class="beat-dot"></span>
+        <div
+          id="cover-vn-stage"
+          class="cover-vn-stage"
+          role="button"
+          tabindex="0"
+          aria-label="Diálogo de bienvenida de Lumi"
+        >
+          <div class="tutorial-layout">
+            <div class="tutorial-character-wrap">
+              <img src="imagenes/Personajes/Lumi.png" alt="Lumi" class="tutorial-character" />
             </div>
-            <button type="button" id="btn-story-next" class="btn btn--primary btn--glow">Continuar →</button>
+
+            <div class="tutorial-bubble">
+              <span class="tutorial-bubble__tail" aria-hidden="true"></span>
+              <div class="vn-nameplate tutorial-nameplate">Lumi</div>
+              <p id="cover-vn-text" class="tutorial-text" aria-live="polite"></p>
+              <div class="tutorial-bubble__footer">
+                <span id="cover-vn-advance" class="tutorial-advance" aria-hidden="true" hidden>
+                  Continuar <span class="tutorial-advance__arrow">▸</span>
+                </span>
+                <div id="cover-vn-actions" class="cover-vn-actions" hidden>
+                  <button type="button" id="btn-start" class="btn btn--hero-cta btn--tutorial-start">
+                    <span>Comenzar</span>
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- 3. TRES MINI JUEGOS INTERACTIVOS -->
+      <!-- 2. INTRODUCCIÓN DE LA HISTORIA (SOBRE EL MINIJUEGO DE FONDO) -->
+      <section id="scene-story" class="scene scene--cover-vn scene--story-overlay" aria-label="Capítulo" hidden>
+        <div class="story-game-scrim" aria-hidden="true"></div>
+
+        <div class="string-lights string-lights--countdown" aria-hidden="true">
+          <span class="bulb bulb--red"></span>
+          <span class="bulb bulb--gold"></span>
+          <span class="bulb bulb--green"></span>
+          <span class="bulb bulb--blue"></span>
+          <span class="bulb bulb--red"></span>
+          <span class="bulb bulb--gold"></span>
+          <span class="bulb bulb--green"></span>
+        </div>
+
+        <div class="bg-decor-layer" aria-hidden="true">
+          <span class="bg-star bg-star--1">✦</span>
+          <span class="bg-star bg-star--2">❄</span>
+          <span class="bg-star bg-star--3">✦</span>
+          <span class="bg-star bg-star--4">❄</span>
+          <span class="bg-star bg-star--5">✦</span>
+          <span class="bg-star bg-star--6">✦</span>
+        </div>
+
+        <div
+          id="story-vn-stage"
+          class="cover-vn-stage"
+          role="button"
+          tabindex="0"
+          aria-label="Diálogo del Capítulo 1"
+        >
+          <div class="tutorial-layout">
+            <div class="tutorial-character-wrap">
+              <img id="story-vn-img" src="imagenes/Personajes/Rosita.png" alt="Rosita Fresita" class="tutorial-character tutorial-character--chapter" />
+            </div>
+
+            <div class="tutorial-bubble">
+              <span class="tutorial-bubble__tail" aria-hidden="true"></span>
+              <div id="story-vn-nameplate" class="vn-nameplate tutorial-nameplate">Rosita Fresita</div>
+              <p id="story-vn-text" class="tutorial-text" aria-live="polite"></p>
+              <div class="tutorial-bubble__footer">
+                <span id="story-vn-advance" class="tutorial-advance" aria-hidden="true" hidden>
+                  Continuar <span class="tutorial-advance__arrow">▸</span>
+                </span>
+                <div id="story-vn-actions" class="cover-vn-actions" hidden>
+                  <button type="button" id="btn-story-next" class="btn btn--hero-cta btn--tutorial-start">
+                    <span>Ir a jugar</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. MINI JUEGOS INTERACTIVOS (SIN SPOILERS DE CANTIDAD) -->
       <section id="scene-games" class="scene" aria-labelledby="games-title" hidden>
         <div class="card card--game">
-          <div class="game-header">
-            <span id="game-progress-text" class="pill-tag">Reto 1 de 3</span>
-            <div class="game-steps" aria-hidden="true">
-              <span class="game-step game-step--active" data-step="1">1</span>
-              <span class="game-step" data-step="2">2</span>
-              <span class="game-step" data-step="3">3</span>
-            </div>
-          </div>
-
-          <!-- RETO 1: CANASTA ATRAPA COPOS DE NIEVE -->
+          <!-- RETO 1: ROMPEBLOQUES NAVIDEÑO (LANZAR BOLITA Y DERRIBAR BLOQUES) -->
           <div id="game-1" class="game-panel">
-            <h2 id="games-title" class="section-title">Canasta de Nieve</h2>
-            <p class="game-instruction">
-              Mueve la canasta y atrapa <strong>12 copos y regalos</strong> que caen del cielo.
-            </p>
+            <h2 id="games-title" class="section-title game-title">Bloques de Navidad</h2>
 
-            <div class="hud-row">
-              <span class="hud-pill">Atrapados: <strong id="catch-score">0</strong> / 12</span>
-              <button type="button" id="btn-catch-restart" class="btn btn--ghost btn--sm">Reiniciar juego</button>
+            <div class="hud-row hud-row--balanced">
+              <span class="hud-pill">Bloques: <strong id="catch-score">0</strong> / 12</span>
+              <span id="catch-lives" class="hud-pill hud-pill--lives" aria-label="Vidas restantes">❤️❤️❤️</span>
             </div>
 
-            <div class="canvas-stage">
-              <canvas id="catch-canvas" width="420" height="300" aria-label="Juego de canasta atrapa copos"></canvas>
-            </div>
-
-            <div class="touch-controls-row" aria-label="Controles de la canasta">
-              <button type="button" id="btn-basket-left" class="btn btn--secondary btn--pad" aria-label="Mover izquierda">
-                ◀ Izquierda
-              </button>
-              <button type="button" id="btn-basket-right" class="btn btn--secondary btn--pad" aria-label="Mover derecha">
-                Derecha ▶
-              </button>
+            <div class="canvas-stage canvas-stage--tall">
+              <canvas id="catch-canvas" width="360" height="520" aria-label="Juego rompebloques navideño"></canvas>
             </div>
           </div>
 
-          <!-- RETO 2: EL GUSANITO NAVIDEÑO (10 MANZANAS) -->
+          <!-- RETO 2: EL GUSANITO NAVIDEÑO -->
           <div id="game-2" class="game-panel" hidden>
-            <h2 class="section-title">El Gusanito Navideño</h2>
-            <p class="game-instruction">
-              Guía al gusanito con gorro de Santa para comer <strong>10 manzanas</strong> sin chocar.
-            </p>
+            <h2 class="section-title game-title">El Gusanito Navideño</h2>
 
-            <div class="hud-row">
+            <div class="hud-row hud-row--centered">
               <span class="hud-pill">Manzanas: <strong id="snake-score">0</strong> / 10</span>
-              <button type="button" id="btn-snake-start" class="btn btn--secondary btn--sm">Comenzar / Reiniciar</button>
             </div>
 
-            <div class="canvas-stage">
-              <canvas id="snake-canvas" width="320" height="320" aria-label="Juego del gusanito navideño"></canvas>
-            </div>
-
-            <div class="dpad" aria-label="Controles del gusanito">
-              <button type="button" class="dpad__btn dpad__up" data-dir="UP" aria-label="Arriba">▲</button>
-              <button type="button" class="dpad__btn dpad__left" data-dir="LEFT" aria-label="Izquierda">◀</button>
-              <button type="button" class="dpad__btn dpad__down" data-dir="DOWN" aria-label="Abajo">▼</button>
-              <button type="button" class="dpad__btn dpad__right" data-dir="RIGHT" aria-label="Derecha">▶</button>
+            <div class="canvas-stage canvas-stage--tall">
+              <canvas id="snake-canvas" width="360" height="480" aria-label="Juego del gusanito navideño"></canvas>
             </div>
           </div>
 
           <!-- RETO 3: ENCUENTRA LAS 7 DIFERENCIAS -->
           <div id="game-3" class="game-panel" hidden>
-            <h2 class="section-title">Encuentra las 7 Diferencias</h2>
-            <p class="game-instruction">
-              Compara las dos escenas y <strong>toca las 7 diferencias en la imagen B</strong>.
-            </p>
+            <h2 class="section-title game-title">Encuentra las 7 Diferencias</h2>
 
             <div class="hud-row">
               <span class="hud-pill">Encontradas: <strong id="diff-score">0</strong> / 7</span>
@@ -413,54 +245,87 @@
         </div>
       </section>
 
-      <!-- 4. HALLAZGO DE LA LLAVE -->
+      <!-- 4. COFRE CON 3 CANDADOS Y 3 LLAVES DORADAS -->
       <section id="scene-key" class="scene" aria-labelledby="key-title" hidden>
         <div class="card card--key">
           <div id="key-stage-find" class="key-stage">
             <p class="eyebrow">¡Lo lograste, <span data-cfg="nombreElla"></span>!</p>
-            <h2 id="key-title" class="section-title">¡Apareció la llave dorada!</h2>
-            <p class="game-instruction">Toca la llave para abrir tu sobre especial.</p>
-            <div class="key-wrapper">
+            <h2 id="key-title" class="section-title">¡Conseguiste las 3 llaves!</h2>
+            <p id="chest-instruction" class="game-instruction">
+              Tus 3 llaves están abriendo los candados del baúl…
+            </p>
+
+            <div id="chest-stage" class="chest-stage">
+              <!-- Las 3 llaves recolectadas -->
+              <div class="chest-keys-row" aria-hidden="true">
+                <span id="chest-key-1" class="chest-flying-key chest-flying-key--1">🔑</span>
+                <span id="chest-key-2" class="chest-flying-key chest-flying-key--2">🔑</span>
+                <span id="chest-key-3" class="chest-flying-key chest-flying-key--3">🔑</span>
+              </div>
+
+              <!-- Botón del baúl con luz interior y 3 candados -->
               <button
                 type="button"
                 id="golden-key-btn"
-                class="golden-key-btn"
-                aria-label="Pulsar la llave dorada para abrir el sobre"
+                class="chest-btn"
+                disabled
+                aria-label="Tocar el baúl para abrirlo"
               >
-                <svg class="golden-key-svg" viewBox="0 0 180 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <circle cx="48" cy="60" r="26" stroke="#F6C95B" stroke-width="9" fill="rgba(246,201,91,0.16)" />
-                  <circle cx="48" cy="60" r="10" stroke="#FFE8A3" stroke-width="4" />
-                  <rect x="72" y="54" width="84" height="12" rx="6" fill="#F6C95B" />
-                  <rect x="124" y="64" width="10" height="20" rx="3" fill="#F6C95B" />
-                  <rect x="142" y="64" width="10" height="15" rx="3" fill="#F6C95B" />
-                  <circle cx="32" cy="24" r="3" fill="#FFF3C4" />
-                  <circle cx="152" cy="30" r="2.5" fill="#FFF3C4" />
-                  <circle cx="105" cy="96" r="2.5" fill="#FFF3C4" />
+                <div class="chest-light-burst" aria-hidden="true">
+                  <span class="chest-light-rays"></span>
+                  <span class="chest-light-core"></span>
+                </div>
+
+                <svg class="chest-svg" viewBox="0 0 220 175" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <!-- Tapa del baúl (se abre al tocarlo) -->
+                  <g class="chest-lid">
+                    <path d="M24 72 C24 34 196 34 196 72 Z" fill="#8B3A2B" stroke="#F6C95B" stroke-width="4" />
+                    <path d="M44 46 C72 36 148 36 176 46" stroke="#F6C95B" stroke-width="3" stroke-linecap="round" opacity="0.7" />
+                    <rect x="64" y="42" width="12" height="30" rx="3" fill="#F6C95B" />
+                    <rect x="144" y="42" width="12" height="30" rx="3" fill="#F6C95B" />
+                  </g>
+
+                  <!-- Brillo interior que sale al abrirse -->
+                  <ellipse class="chest-inner-glow" cx="110" cy="76" rx="76" ry="14" fill="#FFF3B0" opacity="0" />
+
+                  <!-- Cuerpo del baúl -->
+                  <rect x="24" y="72" width="172" height="82" rx="14" fill="#6E2A1E" stroke="#F6C95B" stroke-width="4" />
+                  <rect x="24" y="72" width="172" height="14" rx="4" fill="#9E4735" stroke="#F6C95B" stroke-width="2.5" />
+                  <rect x="64" y="72" width="12" height="82" rx="3" fill="#F6C95B" />
+                  <rect x="144" y="72" width="12" height="82" rx="3" fill="#F6C95B" />
                 </svg>
-                <span class="golden-key-cta">Tocar la llave dorada</span>
+
+                <!-- 3 Candados sobre el baúl -->
+                <div class="chest-locks-row" aria-hidden="true">
+                  <div id="chest-lock-1" class="chest-lock">
+                    <span class="chest-lock__shackle"></span>
+                    <span class="chest-lock__body"></span>
+                  </div>
+                  <div id="chest-lock-2" class="chest-lock">
+                    <span class="chest-lock__shackle"></span>
+                    <span class="chest-lock__body"></span>
+                  </div>
+                  <div id="chest-lock-3" class="chest-lock">
+                    <span class="chest-lock__shackle"></span>
+                    <span class="chest-lock__body"></span>
+                  </div>
+                </div>
+
+                <span id="chest-tap-cta" class="golden-key-cta" hidden>Tocar el baúl</span>
               </button>
             </div>
           </div>
 
-          <div id="key-stage-unlocked" class="key-stage key-stage--unlocked" hidden>
-            <div class="envelope-reveal" aria-hidden="true">
-              <div class="envelope-body">
-                <span class="wax-seal">♥</span>
-              </div>
-            </div>
-            <h2 class="section-title">Encontraste la llave</h2>
-            <p class="personal-unlock-msg">
-              Encontraste la llave, <strong data-cfg="nombreElla"></strong>. Ahora puedes escribir tu carta de Navidad.
-            </p>
-            <div class="personal-note-box">
-              <p class="personal-note-text" data-cfg="mensajePersonal"></p>
-              <p class="personal-note-sign">— Con cariño, <span data-cfg="miNombre"></span> · <span data-cfg="fecha"></span></p>
-            </div>
-            <div class="actions-center">
-              <button type="button" id="btn-open-letter" class="btn btn--primary btn--lg">
-                Escribir mi carta para Santa
-              </button>
-            </div>
+          <div id="key-stage-unlocked" class="key-stage key-stage--unlocked key-stage--letter-icon" hidden>
+            <button
+              type="button"
+              id="btn-open-letter"
+              class="giant-letter-btn"
+              aria-label="Abrir mi carta para Santa"
+            >
+              <span class="giant-letter-halo" aria-hidden="true"></span>
+              <span class="giant-letter-emoji" aria-hidden="true">💌</span>
+            </button>
           </div>
         </div>
       </section>
@@ -468,115 +333,357 @@
       <!-- 5. CARTA DE DESEOS PARA SANTA -->
       <section id="scene-letter" class="scene" aria-labelledby="letter-title" hidden>
         <div id="letter-custom-shell" class="letter-custom-shell">
-          <div class="letter-paper">
-            <div class="letter-paper__header">
-              <span class="letter-stamp" aria-hidden="true">★ Polo Norte · <span data-cfg="fecha"></span> ★</span>
-              <h2 id="letter-title" class="letter-title">Mi Carta de Deseos para Santa</h2>
-              <p class="letter-subtitle">
-                Agrega tus deseos uno por uno, escribe una carta libre o ambas cosas.
-              </p>
+          <div class="letter-candy-frame">
+            <div class="letter-paper letter-paper--santa">
+              <div class="santa-header">
+                <h2 id="letter-title" class="santa-letter-title">
+                  Querido<br />Santa Claus
+                </h2>
+                <div class="santa-stamp-group" aria-hidden="true">
+                  <span class="santa-postmark">POLO NORTE<br />★ <span data-cfg="fecha"></span> ★</span>
+                  <div class="santa-stamp">
+                    <span class="santa-stamp__tree">🎄</span>
+                  </div>
+                </div>
+              </div>
               <p id="letter-design-ref" class="letter-design-ref" hidden></p>
-            </div>
 
-            <form id="letter-form" class="letter-form" novalidate>
-              <div class="sr-only" aria-hidden="true">
-                <label for="input-honey">No llenar este campo</label>
-                <input type="text" id="input-honey" name="honey" tabindex="-1" autocomplete="off" />
-              </div>
+              <form id="letter-form" class="letter-form santa-form" novalidate>
+                <div class="sr-only" aria-hidden="true">
+                  <label for="input-honey">No llenar este campo</label>
+                  <input type="text" id="input-honey" name="honey" tabindex="-1" autocomplete="off" />
+                </div>
 
-              <div class="form-group">
-                <label for="input-name" class="form-label">Tu nombre (opcional)</label>
-                <input
-                  type="text"
-                  id="input-name"
-                  name="senderName"
-                  class="form-input"
-                  maxlength="100"
-                  placeholder="Dianita"
-                />
-              </div>
-
-              <div class="form-group">
-                <label for="input-wish" class="form-label">Lista de deseos (uno por uno)</label>
-                <div class="wish-input-row">
+                <p class="santa-prose">
+                  Espero que tú, los duendes y los renos se encuentren bien en el Polo Norte, mi nombre es
                   <input
                     type="text"
-                    id="input-wish"
-                    class="form-input"
-                    maxlength="300"
-                    placeholder="Ej. Un peluche o una cena especial..."
+                    id="input-name"
+                    name="senderName"
+                    class="letter-inline-input"
+                    maxlength="100"
+                    aria-label="Tu nombre"
+                  />.
+                </p>
+
+                <p class="santa-prose">
+                  Te escribo porque la navidad está cerca y me encantaría recibir algunos regalos.
+                </p>
+
+                <p class="santa-prose">
+                  Tengo
+                  <input
+                    type="text"
+                    id="input-age"
+                    name="age"
+                    class="letter-inline-input letter-inline-input--sm"
+                    maxlength="20"
+                    aria-label="Tu edad"
                   />
-                  <button type="button" id="btn-add-wish" class="btn btn--secondary">
-                    Agregar deseo
+                  años, vivo en
+                  <input
+                    type="text"
+                    id="input-city"
+                    name="city"
+                    class="letter-inline-input letter-inline-input--md"
+                    maxlength="80"
+                    aria-label="Dónde vives"
+                  />.
+                </p>
+
+                <div class="santa-behavior-group">
+                  <p class="santa-prose santa-prose--label">Este año mi comportamiento fue:</p>
+                  <div class="santa-radios" role="radiogroup" aria-label="Comportamiento este año">
+                    <label class="santa-radio">
+                      <input type="radio" name="behavior" value="Excelente" checked />
+                      <span class="santa-radio__circle" aria-hidden="true"></span>
+                      <span>Excelente</span>
+                    </label>
+                    <label class="santa-radio">
+                      <input type="radio" name="behavior" value="Bueno" />
+                      <span class="santa-radio__circle" aria-hidden="true"></span>
+                      <span>Bueno</span>
+                    </label>
+                    <label class="santa-radio">
+                      <input type="radio" name="behavior" value="Regular" />
+                      <span class="santa-radio__circle" aria-hidden="true"></span>
+                      <span>Regular</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="form-group santa-wishes-group">
+                  <label for="input-wish" class="santa-prose santa-prose--label">
+                    Mis deseos para este año son los siguientes:
+                  </label>
+                  <div class="wish-composer">
+                    <input
+                      type="text"
+                      id="input-wish"
+                      class="form-input wish-composer__title"
+                      maxlength="300"
+                      placeholder="Ej. Camiseta de la U, un peluche..."
+                    />
+                    <div class="wish-ref-row">
+                      <input
+                        type="url"
+                        id="input-wish-link"
+                        class="form-input wish-ref-link"
+                        maxlength="500"
+                        placeholder="Link de referencia"
+                        aria-label="Link de referencia"
+                      />
+                      <label for="input-wish-image" class="btn btn--ghost btn--sm wish-img-picker">
+                        <span id="wish-img-label">📷 Imagen</span>
+                        <input
+                          type="file"
+                          id="input-wish-image"
+                          accept="image/*"
+                          class="sr-only"
+                          aria-label="Adjuntar imagen de referencia"
+                        />
+                      </label>
+                    </div>
+                    <div id="wish-img-preview-wrap" class="wish-img-preview-wrap" hidden>
+                      <img id="wish-img-preview" src="" alt="Vista previa" class="wish-img-preview" />
+                      <span class="wish-img-preview-text">Imagen lista para agregar</span>
+                      <button type="button" id="btn-clear-wish-img" class="wish-img-clear" aria-label="Quitar imagen">
+                        ✕
+                      </button>
+                    </div>
+                    <button type="button" id="btn-add-wish" class="btn btn--secondary wish-composer__submit">
+                      + Agregar deseo
+                    </button>
+                  </div>
+                  <ul id="wishes-list" class="wishes-list santa-wishes-list" aria-live="polite"></ul>
+                </div>
+
+                <div class="form-group santa-sign-group">
+                  <label for="input-extra" class="santa-prose santa-prose--label">
+                    Gracias, con cariño:
+                  </label>
+                  <textarea
+                    id="input-extra"
+                    name="extraMessage"
+                    class="form-textarea form-textarea--sm santa-lined-textarea"
+                    rows="2"
+                    maxlength="1500"
+                    placeholder="Algún detalle especial, talla, color favorito o nota secreta..."
+                  ></textarea>
+                </div>
+
+                <div class="consent-box">
+                  <p class="delivery-notice">
+                    Al enviarla, tu carta saldrá directo rumbo al taller de Santa en el Polo Norte.
+                  </p>
+                  <label class="checkbox-label">
+                    <input type="checkbox" id="input-consent" name="consent" />
+                    <span>
+                      Confirmo mis deseos y estoy lista para enviar mi carta mágica.
+                    </span>
+                  </label>
+                </div>
+
+                <div id="letter-error" class="form-error" role="alert" hidden></div>
+
+                <div class="actions-center">
+                  <button type="submit" id="btn-send-letter" class="btn btn--primary btn--lg">
+                    Enviar mi carta a Santa
                   </button>
                 </div>
-                <ul id="wishes-list" class="wishes-list" aria-live="polite"></ul>
-              </div>
+              </form>
 
-              <div class="form-group">
-                <label for="input-free-text" class="form-label">Carta libre para Santa</label>
-                <textarea
-                  id="input-free-text"
-                  name="freeText"
-                  class="form-textarea"
-                  rows="5"
-                  maxlength="4000"
-                  placeholder="Querido Santa, este año quiero pedirte..."
-                ></textarea>
-              </div>
+              <div id="letter-success" class="letter-success" hidden>
+                <div class="mailbox-anim-stage" aria-hidden="true">
+                  <span class="mailbox-spark mailbox-spark--1">✦</span>
+                  <span class="mailbox-spark mailbox-spark--2">✨</span>
+                  <span class="mailbox-spark mailbox-spark--3">✦</span>
 
-              <div class="form-group">
-                <label for="input-extra" class="form-label">Posdata o mensaje adicional (opcional)</label>
-                <textarea
-                  id="input-extra"
-                  name="extraMessage"
-                  class="form-textarea form-textarea--sm"
-                  rows="2"
-                  maxlength="1500"
-                  placeholder="Algún detalle especial, talla, color favorito o nota secreta..."
-                ></textarea>
-              </div>
+                  <!-- Carta volando hacia el buzón -->
+                  <div class="mailbox-letter">
+                    <svg class="mailbox-letter-svg" viewBox="0 0 64 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <rect x="2" y="2" width="60" height="40" rx="6" fill="#FFFDF8" stroke="#C82333" stroke-width="2.5" />
+                      <path d="M4 5 L32 25 L60 5" stroke="#C82333" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                      <circle cx="32" cy="23" r="5.5" fill="#C82333" />
+                      <text x="32" y="25.5" text-anchor="middle" fill="#FFF" font-size="7" font-weight="bold">♥</text>
+                    </svg>
+                  </div>
 
-              <div class="consent-box">
-                <p class="delivery-notice">
-                  Al enviarla, el contenido de tu carta se enviará por correo a
-                  <strong id="recipient-email-display">[CORREO DESTINO]</strong>.
+                  <!-- Buzón navideño del Polo Norte -->
+                  <div class="mailbox-box">
+                    <svg class="mailbox-svg" viewBox="0 0 140 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <!-- Poste -->
+                      <rect x="64" y="82" width="14" height="42" rx="4" fill="#7C4B27" />
+                      <rect x="52" y="118" width="38" height="8" rx="4" fill="#5D351A" />
+                      <!-- Cuerpo del buzón -->
+                      <path d="M26 52 C26 26 114 26 114 52 V84 H26 V52 Z" fill="#C82333" stroke="#8B1420" stroke-width="3" />
+                      <!-- Techo nevado -->
+                      <path d="M24 46 C38 30 102 30 116 46 C112 52 104 49 96 52 C86 55 76 48 66 52 C54 56 44 48 34 52 C28 54 24 50 24 46 Z" fill="#FFFFFF" />
+                      <!-- Ranura oscura donde entra la carta -->
+                      <rect x="34" y="58" width="42" height="10" rx="5" fill="#3A0B12" stroke="#FFD166" stroke-width="2" />
+                      <!-- Bandera lateral que sube al recibir la carta -->
+                      <g class="mailbox-flag">
+                        <rect x="106" y="42" width="4" height="30" rx="2" fill="#FFD166" />
+                        <path d="M110 42 H128 L124 49 L128 56 H110 Z" fill="#FFD166" />
+                      </g>
+                    </svg>
+                  </div>
+                </div>
+
+                <h3 class="success-title">¡Tu carta ya entró al buzón!</h3>
+                <p class="success-text">
+                  Santa acaba de guardar tus deseos en el Polo Norte. Que esta Navidad esté llena de magia, risas y momentos lindos,
+                  <strong data-cfg="nombreElla"></strong>.
                 </p>
-                <label class="checkbox-label">
-                  <input type="checkbox" id="input-consent" name="consent" />
-                  <span>
-                    Acepto enviar mi carta por correo a
-                    <strong id="recipient-email-consent">[CORREO DESTINO]</strong>.
-                  </span>
-                </label>
-              </div>
-
-              <div id="letter-error" class="form-error" role="alert" hidden></div>
-
-              <div class="actions-center">
-                <button type="submit" id="btn-send-letter" class="btn btn--primary btn--lg">
-                  Enviar mi carta a Santa
-                </button>
-              </div>
-            </form>
-
-            <div id="letter-success" class="letter-success" hidden>
-              <div class="flying-envelope" aria-hidden="true">✉️✨</div>
-              <h3 class="success-title">¡Tu carta ya va camino al Polo Norte!</h3>
-              <p class="success-text">
-                Santa acaba de recibir tus deseos. Feliz mes, <strong data-cfg="nombreElla"></strong>.
-              </p>
-              <p class="success-sign">Con todo mi cariño, <span data-cfg="miNombre"></span> · <span data-cfg="fecha"></span></p>
-              <div class="actions-center">
-                <button type="button" id="btn-edit-another" class="btn btn--ghost btn--sm">
-                  Volver a ver mi carta
-                </button>
+                <div class="actions-center">
+                  <button type="button" id="btn-edit-another" class="btn btn--ghost btn--sm">
+                    Volver a ver mi carta
+                  </button>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </section>
     </main>
+
+    <!-- VENTANA EMERGENTE DE CUENTA REGRESIVA 3, 2, 1, ¡YA! -->
+    <div id="game-countdown-overlay" class="game-countdown-overlay" aria-live="polite" hidden>
+      <div class="game-countdown-card">
+        <span id="game-countdown-num" class="game-countdown-num">3</span>
+      </div>
+    </div>
+
+    <!-- VIDEO A PANTALLA COMPLETA AL ABRIR EL COFRE -->
+    <div id="chest-video-overlay" class="chest-video-overlay" hidden>
+      <video
+        id="chest-video-player"
+        class="chest-video-player"
+        src="videos/Lumi/Lumi_welcomes_in_snowy_landscape_4bf1802f.mp4"
+        playsinline
+        preload="auto"
+      ></video>
+      <div class="chest-video-progress-track" aria-hidden="true">
+        <div id="chest-video-progress-fill" class="chest-video-progress-fill"></div>
+      </div>
+    </div>
+
+    <!-- DESTELLO BLANCO DE TRANSICIÓN AL FINALIZAR EL VIDEO -->
+    <div id="chest-white-curtain" class="chest-white-curtain" aria-hidden="true" hidden></div>
+
+    <!-- CORTINA DE TRANSICIÓN ENTRE MINIJUEGO Y SIGUIENTE CAPÍTULO -->
+    <div id="chapter-transition-curtain" class="chapter-transition-curtain" aria-hidden="true" hidden>
+      <div class="chapter-transition-curtain__glow"></div>
+      <span class="chapter-transition-curtain__icon">✦ ❄️ ✦</span>
+    </div>
+
+    <!-- TRANSICIÓN ANIMADA DE INICIO DE CAPÍTULO -->
+    <div id="chapter-intro-overlay" class="chapter-intro-overlay" aria-live="polite" hidden>
+      <div class="chapter-intro-card">
+        <span id="chapter-intro-eyebrow" class="chapter-intro-eyebrow">Capítulo 1</span>
+        <h2 id="chapter-intro-title" class="chapter-intro-title">¡La llave mágica desapareció!</h2>
+        <div class="chapter-intro-guide">
+          <div class="chapter-intro-guide__halo" aria-hidden="true"></div>
+          <img id="chapter-intro-img" src="imagenes/Personajes/Rosita.png" alt="Rosita Fresita" class="chapter-intro-guide__img" />
+        </div>
+        <p class="chapter-intro-hint">Toca la pantalla para continuar ▸</p>
+      </div>
+    </div>
+
+    <!-- GUÍA PREVIA DE TERRIFIER SOBRE LA CARTA (PANTALLA COMPLETA FIJA) -->
+    <div
+      id="letter-guide-overlay"
+      class="scene--cover-vn scene--story-overlay letter-guide-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Instrucciones de Terrifier"
+      hidden
+    >
+      <div class="story-game-scrim" aria-hidden="true"></div>
+      <div id="letter-vn-stage" class="cover-vn-stage" role="button" tabindex="0">
+        <div class="tutorial-layout">
+          <div class="tutorial-character-wrap">
+            <img
+              src="imagenes/Personajes/Terrifer.png"
+              alt="Terrifier"
+              class="tutorial-character tutorial-character--chapter"
+            />
+          </div>
+
+          <div class="tutorial-bubble">
+            <span class="tutorial-bubble__tail" aria-hidden="true"></span>
+            <div class="vn-nameplate tutorial-nameplate">Terrifier</div>
+            <p id="letter-vn-text" class="tutorial-text" aria-live="polite"></p>
+            <div class="tutorial-bubble__footer">
+              <span id="letter-vn-advance" class="tutorial-advance" aria-hidden="true" hidden>
+                Continuar <span class="tutorial-advance__arrow">▸</span>
+              </span>
+              <div id="letter-vn-actions" class="cover-vn-actions" hidden>
+                <button type="button" id="btn-letter-guide-start" class="btn btn--hero-cta btn--tutorial-start">
+                  <span>Escribir carta</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VENTANA EMERGENTE DE FELICITACIÓN CON PERSONAJE ANIMADO -->
+    <div id="game-win-modal" class="win-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="win-modal-title" hidden>
+      <div class="win-modal-card">
+        <div class="win-modal-confetti" aria-hidden="true">
+          <span class="win-spark win-spark--1">✦</span>
+          <span class="win-spark win-spark--2">❄</span>
+          <span class="win-spark win-spark--3">✦</span>
+          <span class="win-spark win-spark--4">❄</span>
+        </div>
+        <div class="win-modal-avatar-wrap">
+          <img id="win-modal-img" src="imagenes/Personajes/Rosita.png" alt="Rosita Fresita" class="win-modal-img" />
+          <div id="win-modal-key" class="win-modal-key-wrap" hidden>
+            <div class="win-modal-key-halo" aria-hidden="true"></div>
+            <svg class="win-modal-key-svg" viewBox="0 0 180 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <circle cx="48" cy="60" r="26" stroke="#F6C95B" stroke-width="9" fill="rgba(246,201,91,0.22)" />
+              <circle cx="48" cy="60" r="10" stroke="#FFE8A3" stroke-width="4" />
+              <rect x="72" y="54" width="84" height="12" rx="6" fill="#F6C95B" />
+              <rect x="124" y="64" width="10" height="20" rx="3" fill="#F6C95B" />
+              <rect x="142" y="64" width="10" height="15" rx="3" fill="#F6C95B" />
+              <circle cx="32" cy="24" r="3.5" fill="#FFF3C4" />
+              <circle cx="152" cy="30" r="3" fill="#FFF3C4" />
+              <circle cx="105" cy="96" r="3" fill="#FFF3C4" />
+            </svg>
+          </div>
+        </div>
+        <span id="win-modal-key-badge" class="win-modal-key-badge" hidden>Llave 1 de 3</span>
+        <h2 id="win-modal-title" class="hero-title hero-title--rosegold win-modal-title">¡Conseguiste una llave!</h2>
+        <p id="win-modal-msg" class="win-modal-msg"></p>
+        <div class="actions-center">
+          <button type="button" id="btn-win-continue" class="btn btn--hero-cta btn--story-cta">
+            <span>Continuar</span>
+            <span class="btn-arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- INTERFAZ DE DIÁLOGO ESTILO NOVELA VISUAL / RPG A PANTALLA COMPLETA -->
+    <div
+      id="game-guide-overlay"
+      class="vn-overlay"
+      role="button"
+      tabindex="0"
+      aria-label="Diálogo de guía del minijuego"
+      hidden
+    >
+      <div class="vn-container">
+        <img id="game-guide-img" src="imagenes/Personajes/Rosita.png" alt="" class="vn-sprite" />
+        <div class="vn-dialog-box">
+          <div id="game-guide-nameplate" class="vn-nameplate">Rosita Fresita</div>
+          <p id="game-guide-text" class="vn-text" aria-live="polite"></p>
+          <span id="vn-advance-indicator" class="vn-advance-indicator" aria-hidden="true" hidden>▼</span>
+        </div>
+      </div>
+    </div>
 
     <script src="config.js"></script>
     <script src="app.js"></script>

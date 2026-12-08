@@ -24,7 +24,7 @@ app.use(
   })
 );
 
-app.use(express.json({ limit: '50kb' }));
+app.use(express.json({ limit: '5mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 const letterLimiter = rateLimit({
@@ -66,9 +66,7 @@ function sanitizeString(value, maxLength) {
 }
 
 app.get('/api/public-config', (_req, res) => {
-  const recipient = (process.env.RECIPIENT_EMAIL || '').trim() || '[CORREO DESTINO]';
   res.json({
-    recipientEmailDisplay: recipient,
     emailConfigured: isEmailProviderConfigured(),
   });
 });
@@ -110,19 +108,33 @@ app.post('/api/send-letter', letterLimiter, async (req, res) => {
     }
 
     const senderName = sanitizeString(body.senderName, 100);
-    const freeText = sanitizeString(body.freeText, 4000);
+    const age = sanitizeString(body.age, 20);
+    const city = sanitizeString(body.city, 80);
+    const rawBehavior = sanitizeString(body.behavior, 20);
+    const behavior = ['Excelente', 'Bueno', 'Regular'].includes(rawBehavior) ? rawBehavior : 'Excelente';
     const extraMessage = sanitizeString(body.extraMessage, 1500);
     const rawWishes = Array.isArray(body.wishes) ? body.wishes : [];
     const wishes = rawWishes
-      .map((w) => sanitizeString(w, 300))
-      .filter((w) => w.length > 0)
-      .slice(0, 30);
+      .map((item) => {
+        if (typeof item === 'string') {
+          return { text: sanitizeString(item, 300), link: '', imageData: '' };
+        }
+        const text = sanitizeString(item && item.text, 300);
+        const rawLink = sanitizeString(item && item.link, 500);
+        const link = /^https?:\/\//i.test(rawLink) ? rawLink : '';
+        const rawImg = typeof (item && item.imageData) === 'string' ? item.imageData : '';
+        const imageData = /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(rawImg)
+          ? rawImg
+          : '';
+        return { text, link, imageData };
+      })
+      .filter((w) => w.text.length > 0);
 
-    if (wishes.length === 0 && freeText.length === 0) {
+    if (wishes.length === 0) {
       return res.status(400).json({
         ok: false,
         code: 'EMPTY_LETTER',
-        error: 'Tu carta está vacía. Agrega al menos un deseo o escribe un mensaje.',
+        error: 'Tu carta está vacía. Agrega al menos un deseo antes de enviarla.',
       });
     }
 
@@ -146,43 +158,130 @@ app.post('/api/send-letter', letterLimiter, async (req, res) => {
     });
 
     const displayAuthor = senderName || 'Tu persona especial';
+    const displayAge = age || '___';
+    const displayCity = city || '________';
     const recipient = process.env.RECIPIENT_EMAIL.trim();
     const sender = (process.env.SENDER_EMAIL || '').trim() || process.env.SMTP_USER;
 
     const wishesText = wishes.length
-      ? `Lista de deseos:\n${wishes.map((w, i) => `${i + 1}. ${w}`).join('\n')}\n\n`
+      ? `Mis deseos para este año son:\n${wishes
+          .map((w, i) => `${i + 1}. ${w.text}${w.link ? ` (${w.link})` : ''}`)
+          .join('\n')}\n\n`
       : '';
-    const freeTextBlock = freeText ? `Carta:\n${freeText}\n\n` : '';
-    const extraBlock = extraMessage ? `Mensaje adicional:\n${extraMessage}\n\n` : '';
+    const extraBlock = extraMessage ? `Gracias, con cariño:\n${extraMessage}\n\n` : '';
 
-    const textBody = `¡Nueva carta de deseos para Santa!\nDe: ${displayAuthor}\n\n${wishesText}${freeTextBlock}${extraBlock}Enviado desde Misión Navidad.`;
+    const textBody = `Querido Santa Claus\n\nEspero que tú, los duendes y los renos se encuentren bien en el Polo Norte, mi nombre es ${displayAuthor}.\nTengo ${displayAge} años, vivo en ${displayCity}.\nEste año mi comportamiento fue: ${behavior}.\n\n${wishesText}${extraBlock}Con cariño,\n${displayAuthor}`;
+
+    const emailAttachments = [];
+
+    const behaviorRowsHtml = ['Excelente', 'Bueno', 'Regular']
+      .map((opt) => {
+        const selected = opt === behavior;
+        const dot = selected ? '◉' : '○';
+        const color = selected ? '#c82333' : '#5c4b40';
+        const weight = selected ? 'bold' : 'normal';
+        return `<div style="margin:4px 0;font-size:15px;color:${color};font-weight:${weight};">${dot} ${opt}</div>`;
+      })
+      .join('');
 
     const wishesHtml = wishes.length
-      ? `<h3 style="color:#8b1e24;margin:16px 0 8px;">Lista de deseos</h3>
-         <ul style="padding-left:20px;margin:0 0 16px;">${wishes
-           .map((w) => `<li style="margin-bottom:6px;">${escapeHtml(w)}</li>`)
-           .join('')}</ul>`
-      : '';
-
-    const freeHtml = freeText
-      ? `<h3 style="color:#8b1e24;margin:16px 0 8px;">Carta para Santa</h3>
-         <p style="white-space:pre-wrap;line-height:1.6;margin:0 0 16px;">${escapeHtml(freeText)}</p>`
+      ? `<div style="margin:10px 0 14px;">
+           ${wishes
+             .map((w, idx) => {
+               let imgTag = '';
+               if (w.imageData) {
+                 const match = w.imageData.match(/^data:image\/([a-zA-Z0-9]+);base64,(.+)$/);
+                 if (match) {
+                   const ext = match[1].toLowerCase() === 'jpeg' ? 'jpg' : match[1].toLowerCase();
+                   const cid = `wish-img-${idx}@navidad`;
+                   emailAttachments.push({
+                     filename: `deseo-${idx + 1}.${ext}`,
+                     content: Buffer.from(match[2], 'base64'),
+                     cid,
+                   });
+                   imgTag = `<div style="margin-top:6px;"><img src="cid:${cid}" alt="Referencia" style="max-width:140px;max-height:140px;border-radius:8px;border:1px solid #d6c5ae;display:block;" /></div>`;
+                 }
+               }
+               const linkTag = w.link
+                 ? `<div style="margin-top:4px;"><a href="${escapeHtml(
+                     w.link
+                   )}" target="_blank" rel="noopener noreferrer" style="color:#1a1412;font-size:13px;font-weight:bold;text-decoration:underline;">🔗 Ver referencia</a></div>`
+                 : '';
+               return `<div style="padding:8px 4px;border-bottom:1px solid #c9b99f;font-size:15px;color:#2c1e16;">
+                 <div>✦ ${escapeHtml(w.text)}</div>
+                 ${linkTag}
+                 ${imgTag}
+               </div>`;
+             })
+             .join('')}
+         </div>`
       : '';
 
     const extraHtml = extraMessage
-      ? `<h3 style="color:#8b1e24;margin:16px 0 8px;">Posdata / Mensaje adicional</h3>
-         <p style="white-space:pre-wrap;line-height:1.6;margin:0;">${escapeHtml(extraMessage)}</p>`
+      ? `<div style="margin-top:10px;padding:10px 12px;border-left:3px solid #c82333;background:#fffdf8;white-space:pre-wrap;line-height:1.6;font-size:14px;color:#4a352a;">${escapeHtml(
+          extraMessage
+        )}</div>`
       : '';
 
     const htmlBody = `
-      <div style="font-family:Georgia,serif;max-width:600px;margin:0 auto;padding:24px;background:#fdf8ef;border:2px solid #d4af37;border-radius:12px;color:#2c1e16;">
-        <h2 style="margin-top:0;color:#8b1e24;text-align:center;">Carta de deseos para Santa</h2>
-        <p style="text-align:center;color:#6b5244;margin-bottom:24px;">De: <strong>${escapeHtml(displayAuthor)}</strong></p>
-        ${wishesHtml}
-        ${freeHtml}
-        ${extraHtml}
-        <hr style="border:none;border-top:1px solid #e5d5b5;margin:24px 0 12px;" />
-        <p style="font-size:12px;color:#8a7263;text-align:center;margin:0;">Enviado con cariño desde Misión Navidad</p>
+      <div style="max-width:600px;margin:0 auto;padding:14px;border-radius:16px;background:repeating-linear-gradient(-45deg,#d62839,#d62839 14px,#ffffff 14px,#ffffff 28px);font-family:Georgia,'Times New Roman',serif;">
+        <div style="background:#fbf5ea;border-radius:12px;padding:28px 24px;color:#2c1e16;border:1px solid #dfd1ba;">
+          <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:18px;">
+            <tr>
+              <td valign="top" style="text-align:left;">
+                <h1 style="margin:0;color:#c82333;font-size:32px;line-height:1.08;font-weight:bold;">
+                  Querido<br />Santa Claus
+                </h1>
+              </td>
+              <td valign="top" align="right" style="text-align:right;">
+                <div style="display:inline-block;width:54px;height:64px;background:#ffffff;border:3px dotted #d6c5ae;border-radius:6px;text-align:center;line-height:60px;font-size:30px;">
+                  🎄
+                </div>
+              </td>
+            </tr>
+          </table>
+
+          <p style="margin:0 0 12px;font-size:15px;line-height:1.7;color:#2c1e16;">
+            Espero que tú, los duendes y los renos se encuentren bien en el Polo Norte, mi nombre es
+            <strong style="color:#1a1412;border-bottom:1.5px solid #8c725a;padding:0 6px;">${escapeHtml(
+              displayAuthor
+            )}</strong>.
+          </p>
+
+          <p style="margin:0 0 12px;font-size:15px;line-height:1.7;color:#2c1e16;">
+            Te escribo porque la navidad está cerca y me encantaría recibir algunos regalos.
+          </p>
+
+          <p style="margin:0 0 16px;font-size:15px;line-height:1.7;color:#2c1e16;">
+            Tengo
+            <strong style="color:#1a1412;border-bottom:1.5px solid #8c725a;padding:0 6px;">${escapeHtml(
+              displayAge
+            )}</strong>
+            años, vivo en
+            <strong style="color:#1a1412;border-bottom:1.5px solid #8c725a;padding:0 6px;">${escapeHtml(
+              displayCity
+            )}</strong>.
+          </p>
+
+          <div style="margin:14px 0 18px;">
+            <div style="font-size:15px;font-weight:bold;color:#2c1e16;margin-bottom:6px;">
+              Este año mi comportamiento fue:
+            </div>
+            ${behaviorRowsHtml}
+          </div>
+
+          <div style="margin:14px 0 6px;font-size:15px;font-weight:bold;color:#2c1e16;">
+            Mis deseos para este año son los siguientes:
+          </div>
+          ${wishesHtml}
+
+          <div style="margin-top:20px;padding-top:12px;border-top:1px dashed #c9b99f;">
+            <p style="margin:0 0 6px;font-size:15px;color:#2c1e16;">
+              Gracias, con cariño: <strong style="color:#1a1412;">${escapeHtml(displayAuthor)}</strong>
+            </p>
+            ${extraHtml}
+          </div>
+        </div>
       </div>
     `;
 
@@ -192,6 +291,7 @@ app.post('/api/send-letter', letterLimiter, async (req, res) => {
       subject: `Carta de Navidad de ${displayAuthor}`,
       text: textBody,
       html: htmlBody,
+      attachments: emailAttachments,
     });
 
     if (!info || !info.messageId) {

@@ -8,10 +8,8 @@ Experiencia web interactiva, responsive y en español para regalar una sorpresa 
 
 Abre el archivo [`public/config.js`](public/config.js) y reemplaza los placeholders entre comillas:
 
-- `[NOMBRE DE ELLA]`: nombre o apodo de tu enamorada.
-- `[MI NOMBRE]`: tu nombre para la firma.
-- `[FECHA]`: fecha especial o Navidad (ej. `24 de diciembre de 2026`).
-- `[MENSAJE PERSONAL]`: mensaje romántico que aparece al abrir la llave.
+- `Dianita`: nombre o apodo de tu enamorada.
+- `Raula`: tu nombre para la firma.
 - `[LINK O ARCHIVO DE MÚSICA]`: URL directa a un `.mp3`/`.ogg` o ruta local (ej. `assets/musica.mp3`). Si se deja el placeholder, al activar la música sonará una melodía suave tipo caja de música generada en el navegador.
 - `[DESCRIPCIÓN O ARCHIVO DEL DISEÑO]`: referencia de tu diseño personalizado para la carta.
 

@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const STORAGE_KEY = 'mision_navidad_v3';
+  const STORAGE_KEY = 'mision_navidad_v4';
   const CFG = window.NAVIDAD_CONFIG || {};
 
   const DEFAULT_STATE = {
@@ -13,6 +13,9 @@
     letterSent: false,
     draft: {
       senderName: '',
+      age: '',
+      city: '',
+      behavior: 'Excelente',
       wishes: [],
       freeText: '',
       extraMessage: '',
@@ -21,11 +24,9 @@
 
   let state = loadState();
   let audioCtx = null;
-  let countdownTimer = null;
 
   // Referencias DOM
   const scenes = {
-    countdown: document.getElementById('scene-countdown'),
     cover: document.getElementById('scene-cover'),
     story: document.getElementById('scene-story'),
     games: document.getElementById('scene-games'),
@@ -33,28 +34,27 @@
     letter: document.getElementById('scene-letter'),
   };
 
-  const introVideoScreen = document.getElementById('intro-video-screen');
-  const introVideoPlayer = document.getElementById('intro-video-player');
-  const introProgressFill = document.getElementById('intro-progress-fill');
-  const introTapOverlay = document.getElementById('intro-tap-overlay');
-  const transitionCurtain = document.getElementById('transition-curtain');
-  const bgDanceVideo = document.getElementById('bg-dance-video');
-  const guideCharacterBtn = document.getElementById('guide-character');
-  const guideBubble = document.getElementById('guide-bubble');
-  const cdHoursEl = document.getElementById('cd-hours');
-  const cdMinsEl = document.getElementById('cd-mins');
-  const cdSecsEl = document.getElementById('cd-secs');
-  const cdSummaryEl = document.getElementById('countdown-summary');
-  const countdownGridEl = document.querySelector('.countdown-grid--3x1');
-  const almostThereBanner = document.getElementById('almost-there-banner');
-  const waitProgressPct = document.getElementById('wait-progress-pct');
-  const waitProgressFill = document.getElementById('wait-progress-fill');
+  const coverVnStage = document.getElementById('cover-vn-stage');
+  const coverVnText = document.getElementById('cover-vn-text');
+  const coverVnAdvance = document.getElementById('cover-vn-advance');
+  const coverVnActions = document.getElementById('cover-vn-actions');
 
   // Portada e historia
   const btnStart = document.getElementById('btn-start');
+  const chapterTransitionCurtain = document.getElementById('chapter-transition-curtain');
+  const chapterIntroOverlay = document.getElementById('chapter-intro-overlay');
+  const chapterIntroEyebrow = document.getElementById('chapter-intro-eyebrow');
+  const chapterIntroTitle = document.getElementById('chapter-intro-title');
+  const chapterIntroImg = document.getElementById('chapter-intro-img');
   const btnStoryNext = document.getElementById('btn-story-next');
-  const storyBeats = Array.from(document.querySelectorAll('.story-beat'));
-  const beatDots = Array.from(document.querySelectorAll('.beat-dot'));
+  const gameCountdownOverlay = document.getElementById('game-countdown-overlay');
+  const gameCountdownNum = document.getElementById('game-countdown-num');
+  const storyVnStage = document.getElementById('story-vn-stage');
+  const storyVnImg = document.getElementById('story-vn-img');
+  const storyVnNameplate = document.getElementById('story-vn-nameplate');
+  const storyVnText = document.getElementById('story-vn-text');
+  const storyVnAdvance = document.getElementById('story-vn-advance');
+  const storyVnActions = document.getElementById('story-vn-actions');
 
   // Mini juegos
   const gamePanels = {
@@ -67,29 +67,69 @@
   const gameFeedback = document.getElementById('game-feedback');
   const gameNextArea = document.getElementById('game-next-area');
   const btnNextGame = document.getElementById('btn-next-game');
+  const gameGuideOverlay = document.getElementById('game-guide-overlay');
+  const gameGuideImg = document.getElementById('game-guide-img');
+  const gameGuideNameplate = document.getElementById('game-guide-nameplate');
+  const gameGuideText = document.getElementById('game-guide-text');
+  const vnAdvanceIndicator = document.getElementById('vn-advance-indicator');
+  const gameWinModal = document.getElementById('game-win-modal');
+  const winModalImg = document.getElementById('win-modal-img');
+  const winModalKey = document.getElementById('win-modal-key');
+  const winModalKeyBadge = document.getElementById('win-modal-key-badge');
+  const winModalTitle = document.getElementById('win-modal-title');
+  const winModalMsg = document.getElementById('win-modal-msg');
+  const btnWinContinue = document.getElementById('btn-win-continue');
 
   // Llave
   const keyStageFind = document.getElementById('key-stage-find');
   const keyStageUnlocked = document.getElementById('key-stage-unlocked');
   const goldenKeyBtn = document.getElementById('golden-key-btn');
+  const chestStage = document.getElementById('chest-stage');
+  const chestInstruction = document.getElementById('chest-instruction');
+  const chestTapCta = document.getElementById('chest-tap-cta');
+  const chestVideoOverlay = document.getElementById('chest-video-overlay');
+  const chestVideoPlayer = document.getElementById('chest-video-player');
+  const chestVideoProgressFill = document.getElementById('chest-video-progress-fill');
+  const chestWhiteCurtain = document.getElementById('chest-white-curtain');
+  const chestKeys = [
+    document.getElementById('chest-key-1'),
+    document.getElementById('chest-key-2'),
+    document.getElementById('chest-key-3'),
+  ];
+  const chestLocks = [
+    document.getElementById('chest-lock-1'),
+    document.getElementById('chest-lock-2'),
+    document.getElementById('chest-lock-3'),
+  ];
   const btnOpenLetter = document.getElementById('btn-open-letter');
 
   // Carta
+  const letterGuideOverlay = document.getElementById('letter-guide-overlay');
+  const letterVnStage = document.getElementById('letter-vn-stage');
+  const letterVnText = document.getElementById('letter-vn-text');
+  const letterVnAdvance = document.getElementById('letter-vn-advance');
+  const letterVnActions = document.getElementById('letter-vn-actions');
+  const btnLetterGuideStart = document.getElementById('btn-letter-guide-start');
   const letterForm = document.getElementById('letter-form');
   const letterSuccess = document.getElementById('letter-success');
   const inputName = document.getElementById('input-name');
+  const inputAge = document.getElementById('input-age');
+  const inputCity = document.getElementById('input-city');
+  const behaviorRadios = Array.from(document.querySelectorAll('input[name="behavior"]'));
   const inputWish = document.getElementById('input-wish');
+  const inputWishLink = document.getElementById('input-wish-link');
+  const inputWishImage = document.getElementById('input-wish-image');
+  const wishImgPreviewWrap = document.getElementById('wish-img-preview-wrap');
+  const wishImgPreview = document.getElementById('wish-img-preview');
+  const btnClearWishImg = document.getElementById('btn-clear-wish-img');
   const btnAddWish = document.getElementById('btn-add-wish');
   const wishesList = document.getElementById('wishes-list');
-  const inputFreeText = document.getElementById('input-free-text');
   const inputExtra = document.getElementById('input-extra');
   const inputConsent = document.getElementById('input-consent');
   const inputHoney = document.getElementById('input-honey');
   const letterError = document.getElementById('letter-error');
   const btnSendLetter = document.getElementById('btn-send-letter');
   const btnEditAnother = document.getElementById('btn-edit-another');
-  const recipientDisplay = document.getElementById('recipient-email-display');
-  const recipientConsent = document.getElementById('recipient-email-consent');
   const letterDesignRef = document.getElementById('letter-design-ref');
 
   // -----------------------------
@@ -103,7 +143,11 @@
       return {
         ...structuredClone(DEFAULT_STATE),
         ...parsed,
-        gameSolved: { ...DEFAULT_STATE.gameSolved, ...(parsed.gameSolved || {}) },
+        scene: 'cover',
+        storyBeat: 0,
+        currentGame: 1,
+        keyUnlocked: false,
+        gameSolved: structuredClone(DEFAULT_STATE.gameSolved),
         draft: { ...DEFAULT_STATE.draft, ...(parsed.draft || {}) },
       };
     } catch {
@@ -136,19 +180,6 @@
     ) {
       letterDesignRef.textContent = `Diseño personalizado: ${CFG.disenoCartaReferencia}`;
       letterDesignRef.hidden = false;
-    }
-  }
-
-  async function loadPublicConfig() {
-    try {
-      const res = await fetch('/api/public-config');
-      if (!res.ok) return;
-      const data = await res.json();
-      const email = data.recipientEmailDisplay || '[CORREO DESTINO]';
-      recipientDisplay.textContent = email;
-      recipientConsent.textContent = email;
-    } catch {
-      // Mantener placeholder
     }
   }
 
@@ -226,70 +257,88 @@
   }
 
   // -----------------------------
-  // Videos de baile de fondo (transparentes y periódicos)
+  // Portada: Diálogo de bienvenida estilo novela visual con Lumi
   // -----------------------------
-  let waitingVideos = [];
-  let currentVideoIdx = 0;
+  const COVER_VN_SPEED_MS = 15;
+  let coverVnLineIndex = 0;
+  let coverVnIsTyping = false;
+  let coverVnTimer = null;
+  let coverVnLines = [];
 
-  function cycleDanceVideo() {
-    if (!bgDanceVideo || waitingVideos.length === 0) return;
-    bgDanceVideo.hidden = false;
-    bgDanceVideo.src = waitingVideos[currentVideoIdx];
-    currentVideoIdx = (currentVideoIdx + 1) % waitingVideos.length;
-    bgDanceVideo.play().catch(() => {});
-
-    requestAnimationFrame(() => {
-      bgDanceVideo.classList.add('bg-dance-video--visible');
-    });
-
-    // Se muestra 8 segundos con transparencia y se desvanece hasta el siguiente intervalo
-    setTimeout(() => {
-      bgDanceVideo.classList.remove('bg-dance-video--visible');
-      setTimeout(() => {
-        if (!bgDanceVideo.classList.contains('bg-dance-video--visible')) {
-          bgDanceVideo.pause();
-        }
-      }, 1450);
-    }, 8000);
+  function getCoverVnLines() {
+    const ella = CFG.nombreElla || 'Dianita';
+    return [
+      `¡Hola, ${ella}! Soy Lumi. Qué alegría tenerte por aquí.`,
+      'Alguien preparó este pequeño rincón navideño con mucho cariño para sorprenderte hoy.',
+      'Te esperan unos retos divertidos y una sorpresa muy especial al final… ¿Lista para empezar?',
+    ];
   }
 
-  async function loadWaitingVideos() {
-    if (!bgDanceVideo) return;
-    if (Array.isArray(CFG.videos) && CFG.videos.length > 0) {
-      waitingVideos = CFG.videos;
-    } else {
-      try {
-        const res = await fetch('/api/videos');
-        if (res.ok) {
-          const data = await res.json();
-          const list = Array.isArray(data.videos) ? data.videos : [];
-          waitingVideos = list.filter((v) => v !== CFG.introVideo);
-        }
-      } catch {
-        waitingVideos = [];
+  function finishCoverVnLine() {
+    if (coverVnTimer) {
+      clearInterval(coverVnTimer);
+      coverVnTimer = null;
+    }
+    coverVnIsTyping = false;
+    if (coverVnText) {
+      coverVnText.classList.remove('tutorial-text--typing');
+      coverVnText.textContent = coverVnLines[coverVnLineIndex] || '';
+    }
+    const isLast = coverVnLineIndex >= coverVnLines.length - 1;
+    if (coverVnAdvance) coverVnAdvance.hidden = isLast;
+    if (coverVnActions) coverVnActions.hidden = !isLast;
+  }
+
+  function startCoverVnTypewriter(text) {
+    if (coverVnTimer) clearInterval(coverVnTimer);
+    coverVnIsTyping = true;
+    if (coverVnAdvance) coverVnAdvance.hidden = true;
+    if (coverVnActions) coverVnActions.hidden = true;
+    if (coverVnText) {
+      coverVnText.textContent = '';
+      coverVnText.classList.add('tutorial-text--typing');
+    }
+
+    let charIdx = 0;
+    coverVnTimer = setInterval(() => {
+      charIdx += 1;
+      if (coverVnText) {
+        coverVnText.textContent = text.slice(0, charIdx);
       }
-    }
+      if (charIdx >= text.length) {
+        finishCoverVnLine();
+      }
+    }, COVER_VN_SPEED_MS);
+  }
 
-    if (waitingVideos.length > 0) {
-      setTimeout(cycleDanceVideo, 3500);
-      setInterval(cycleDanceVideo, 16000);
+  function renderCoverVn() {
+    coverVnLines = getCoverVnLines();
+    coverVnLineIndex = 0;
+    startCoverVnTypewriter(coverVnLines[0]);
+  }
+
+  function handleCoverVnInteraction(e) {
+    if (e && e.target && e.target.closest('button')) return;
+    if (coverVnIsTyping) {
+      finishCoverVnLine();
+      return;
+    }
+    if (coverVnLineIndex < coverVnLines.length - 1) {
+      coverVnLineIndex += 1;
+      playSfx('advance');
+      startCoverVnTypewriter(coverVnLines[coverVnLineIndex]);
     }
   }
 
-  // -----------------------------
-  // Guía Lumi + Contador directo en tiempo real
-  // -----------------------------
-
-  const GUIDE_TAP_LINES = [
-    '¡Jeje! ¡Eso hace cosquillas, Dianita! ✨',
-    'Shh... ¡todavía es un secreto! 🤫',
-    'Guarda este link, ¡no te lo vayas a perder! 🎀',
-    'Alguien pensó en cada detalle para ti 💫',
-    '¡Chispitas rosas para tu día! 🌸✨',
-    'Aquí estaré cuidando el reloj contigo ❄️',
-  ];
-
-  let guideTapIndex = 0;
+  if (coverVnStage) {
+    coverVnStage.addEventListener('click', handleCoverVnInteraction);
+    coverVnStage.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        handleCoverVnInteraction();
+      }
+    });
+  }
 
   function spawnSparkles(x, y) {
     const symbols = ['✨', '❄️', '🌸', '💫'];
@@ -308,32 +357,7 @@
     }
   }
 
-  function triggerGuideJump(customMessage) {
-    if (!guideCharacterBtn) return;
-    guideCharacterBtn.classList.remove('guide-character--jump');
-    void guideCharacterBtn.offsetWidth;
-    guideCharacterBtn.classList.add('guide-character--jump');
-    if (customMessage && guideBubble) {
-      guideBubble.textContent = customMessage;
-      guideBubble.classList.remove('guide-bubble--pop');
-      void guideBubble.offsetWidth;
-      guideBubble.classList.add('guide-bubble--pop');
-    }
-    const rect = guideCharacterBtn.getBoundingClientRect();
-    spawnSparkles(rect.left + rect.width / 2, rect.top + rect.height / 2);
-  }
-
-  if (guideCharacterBtn) {
-    guideCharacterBtn.addEventListener('click', () => {
-      startMusicOnce();
-      playSfx('catch');
-      const msg = GUIDE_TAP_LINES[guideTapIndex % GUIDE_TAP_LINES.length];
-      guideTapIndex += 1;
-      triggerGuideJump(msg);
-    });
-  }
-
-  [scenes.countdown, scenes.cover, scenes.story].forEach((sc) => {
+  [scenes.cover, scenes.story].forEach((sc) => {
     if (!sc) return;
     sc.addEventListener('pointerdown', (e) => {
       if (e.target.closest('button, video, a, input')) return;
@@ -342,150 +366,49 @@
     });
   });
 
-  function isAdventureUnlocked() {
-    if (CFG.modoVistaPreviaSegundaParte === true) return true;
-    const params = new URLSearchParams(window.location.search);
-    const preview = params.get('preview');
-    if (preview && preview !== '0' && preview !== 'false') return true;
-    if (!CFG.fechaDesbloqueo) return true;
-    const targetMs = new Date(CFG.fechaDesbloqueo).getTime();
-    if (Number.isNaN(targetMs)) return true;
-    return Date.now() >= targetMs;
-  }
-
-  const ALMOST_SEEN_KEY = 'mision_navidad_casi_dec06_v1';
-  let almostTransitionRunning = false;
-  let almostPlayedThisLoad = false;
-
-  function triggerAlmostThereTransition() {
-    if (almostTransitionRunning) return;
-    almostTransitionRunning = true;
-    try {
-      localStorage.setItem(ALMOST_SEEN_KEY, '1');
-    } catch {
-      // Ignorar
-    }
-
-    if (countdownGridEl) countdownGridEl.hidden = true;
-    if (almostThereBanner) almostThereBanner.hidden = false;
-    playSfx('unlock');
-    triggerGuideJump('¡Casi! Pero todavía hay que esperar un poquito más 🤭✨');
-
-    setTimeout(() => {
-      if (almostThereBanner) almostThereBanner.hidden = true;
-      if (countdownGridEl) {
-        countdownGridEl.hidden = false;
-        countdownGridEl.classList.remove('timer-rebound-anim');
-        void countdownGridEl.offsetWidth;
-        countdownGridEl.classList.add('timer-rebound-anim');
-      }
-      almostTransitionRunning = false;
-      updateCountdownTick();
-    }, 3800);
-  }
-
-  function updateCountdownTick() {
-    if (almostTransitionRunning) return;
-
-    const params = new URLSearchParams(window.location.search);
-    const forceTestZero = params.get('test-zero') === '1';
-    const firstStageMs = CFG.fechaPrimeraEtapa ? new Date(CFG.fechaPrimeraEtapa).getTime() : 0;
-    const finalTargetMs = new Date(CFG.fechaDesbloqueo).getTime();
-    const nowMs = Date.now();
-
-    if (forceTestZero && !almostPlayedThisLoad) {
-      almostPlayedThisLoad = true;
-      triggerAlmostThereTransition();
-      return;
-    }
-
-    const inFirstStage = firstStageMs > 0 && nowMs < firstStageMs;
-    if (!inFirstStage && firstStageMs > 0 && nowMs < finalTargetMs) {
-      let alreadySawAlmost = false;
-      try {
-        alreadySawAlmost = localStorage.getItem(ALMOST_SEEN_KEY) === '1';
-      } catch {
-        alreadySawAlmost = false;
-      }
-      if (!alreadySawAlmost) {
-        triggerAlmostThereTransition();
-        return;
-      }
-    }
-
-    const activeTargetMs = inFirstStage ? firstStageMs : finalTargetMs;
-    const diff = activeTargetMs - nowMs;
-
-    if (!inFirstStage && diff <= 0) {
-      if (countdownTimer) {
-        clearInterval(countdownTimer);
-        countdownTimer = null;
-      }
-      playSfx('unlock');
-      renderScene();
-      return;
-    }
-
-    const totalSecs = Math.max(0, Math.floor(diff / 1000));
-    const totalHours = Math.floor(totalSecs / 3600);
-    const mins = Math.floor((totalSecs % 3600) / 60);
-    const secs = totalSecs % 60;
-
-    if (cdHoursEl) cdHoursEl.textContent = String(totalHours).padStart(2, '0');
-    if (cdMinsEl) cdMinsEl.textContent = String(mins).padStart(2, '0');
-    if (cdSecsEl) {
-      cdSecsEl.textContent = String(secs).padStart(2, '0');
-      cdSecsEl.classList.remove('countdown-num--tick');
-      void cdSecsEl.offsetWidth;
-      cdSecsEl.classList.add('countdown-num--tick');
-    }
-
-    const startMs = inFirstStage
-      ? new Date('2026-12-04T00:00:00').getTime()
-      : firstStageMs;
-    const span = Math.max(1, activeTargetMs - startMs);
-    const pct = Math.max(2, Math.min(99, Math.round(((nowMs - startMs) / span) * 100)));
-    if (waitProgressPct) waitProgressPct.textContent = `${pct}%`;
-    if (waitProgressFill) waitProgressFill.style.width = `${pct}%`;
-
-    cdSummaryEl.textContent = `Faltan ${totalHours} horas, ${mins} minutos y ${secs} segundos`;
-  }
-
-  function startCountdown() {
-    if (countdownTimer) clearInterval(countdownTimer);
-    updateCountdownTick();
-    countdownTimer = setInterval(updateCountdownTick, 1000);
-  }
-
   // -----------------------------
   // Navegación entre escenas
   // -----------------------------
+  let initialPreviewApplied = false;
+
   function renderScene() {
-    const unlocked = isAdventureUnlocked();
-    const previewParam = new URLSearchParams(window.location.search).get('preview');
-    if (unlocked && previewParam && scenes[previewParam]) {
-      state.scene = previewParam;
+    if (!initialPreviewApplied) {
+      initialPreviewApplied = true;
+      const previewParam = new URLSearchParams(window.location.search).get('preview');
+      if (previewParam) {
+        if (previewParam === 'cap1' || previewParam === 'cap2' || previewParam === 'cap3') {
+          const chNum = Number(previewParam.replace('cap', ''));
+          state.currentGame = chNum;
+          state.storyBeat = 0;
+          state.gameSolved[chNum] = false;
+          state.scene = 'story';
+          setTimeout(() => playChapterIntro(chNum, () => goToScene('story')), 0);
+        } else if (previewParam === 'game1' || previewParam === 'game2' || previewParam === 'game3') {
+          const gNum = Number(previewParam.replace('game', ''));
+          state.scene = 'games';
+          state.currentGame = gNum;
+          state.gameSolved[gNum] = false;
+        } else if (scenes[previewParam]) {
+          state.scene = previewParam;
+        }
+      }
     }
-    const activeScene = unlocked ? state.scene : 'countdown';
+    const activeScene = scenes[state.scene] ? state.scene : 'cover';
 
     Object.entries(scenes).forEach(([key, el]) => {
-      if (el) el.hidden = key !== activeScene;
+      if (el) el.hidden = key !== activeScene && !(activeScene === 'story' && key === 'games');
     });
 
-    if (!unlocked) {
-      startCountdown();
-      return;
+    if (activeScene === 'cover') renderCoverVn();
+    if (activeScene === 'story') {
+      prepareGameBackdrop(state.currentGame || 1);
+      renderStory();
+    } else {
+      document.documentElement.removeAttribute('data-story-theme');
     }
-
-    if (countdownTimer) {
-      clearInterval(countdownTimer);
-      countdownTimer = null;
-    }
-
-    if (state.scene === 'story') renderStory();
-    if (state.scene === 'games') renderGames();
-    if (state.scene === 'key') renderKeyScene();
-    if (state.scene === 'letter') renderLetterScene();
+    if (activeScene === 'games') renderGames();
+    if (activeScene === 'key') renderKeyScene();
+    if (activeScene === 'letter') renderLetterScene();
   }
 
   function goToScene(name) {
@@ -496,34 +419,242 @@
   }
 
   // -----------------------------
-  // Escena 2: Historia
+  // Escena 2: Historia por Capítulos (1: Rosita, 2: Chopper, 3: Grinch)
   // -----------------------------
+  let storyVnIsTyping = false;
+  let storyVnTimer = null;
+
+  function getChapterData(chapterNum) {
+    const ella = CFG.nombreElla || 'Dianita';
+    const chapters = {
+      1: {
+        eyebrow: 'Capítulo 1',
+        title: '¡La llave mágica desapareció!',
+        guideName: 'Rosita Fresita',
+        img: 'imagenes/Personajes/Rosita.png',
+        beats: [
+          `¡Holiii, ${ella}! Soy Rosita Fresita. Entre galletas y aroma a fresas, Santa dejó su buzón dorado esperando por ti…`,
+          '¡Uy! Algo congeló el camino… Desliza la barra, guía la bolita y descubre qué se esconde detrás de los 12 bloques.',
+        ],
+      },
+      2: {
+        eyebrow: 'Capítulo 2',
+        title: 'El gusanito hambriento',
+        guideName: 'Chopper',
+        img: 'imagenes/Personajes/Chooper.png',
+        beats: [
+          `¡Hola, ${ella}! Soy Chopper y te voy a ayudar a seguir buscando la llave dorada.`,
+          '¡Alguien dejó manzanas por el camino! Guía al gusanito con tu dedo o con las flechas y ayúdalo a comer 10. ¡Pero cuidado con lo que se cruza!',
+        ],
+      },
+      3: {
+        eyebrow: 'Capítulo 3',
+        title: 'Las 7 travesuras',
+        guideName: 'El Grinch',
+        img: 'imagenes/Personajes/Grinch.png',
+        beats: [
+          'Jajaja… soy El Grinch. ¿Todavía buscan la llave dorada? La escondí detrás de mi último reto.',
+          'Hice 7 travesuras en esta escena navideña. Compara las dos imágenes y toca las 7 diferencias en la imagen B… ¡si es que puedes!',
+        ],
+      },
+    };
+    return chapters[chapterNum] || chapters[1];
+  }
+
+  function finishStoryVnLine() {
+    if (storyVnTimer) {
+      clearInterval(storyVnTimer);
+      storyVnTimer = null;
+    }
+    storyVnIsTyping = false;
+    const chapter = getChapterData(state.currentGame || 1);
+    const text = chapter.beats[state.storyBeat] || chapter.beats[0];
+    if (storyVnText) {
+      storyVnText.classList.remove('tutorial-text--typing');
+      storyVnText.textContent = text;
+    }
+    const isLast = state.storyBeat >= chapter.beats.length - 1;
+    if (storyVnAdvance) storyVnAdvance.hidden = isLast;
+    if (storyVnActions) storyVnActions.hidden = !isLast;
+  }
+
   function renderStory() {
-    storyBeats.forEach((beat, idx) => {
-      beat.hidden = idx > state.storyBeat;
+    const chapter = getChapterData(state.currentGame || 1);
+    if (state.storyBeat < 0 || state.storyBeat >= chapter.beats.length) {
+      state.storyBeat = 0;
+    }
+    const text = chapter.beats[state.storyBeat];
+
+    if (storyVnImg) {
+      storyVnImg.src = chapter.img;
+      storyVnImg.alt = chapter.guideName;
+    }
+    if (storyVnNameplate) {
+      storyVnNameplate.textContent = chapter.guideName;
+    }
+
+    if (storyVnTimer) clearInterval(storyVnTimer);
+    storyVnIsTyping = true;
+    if (storyVnAdvance) storyVnAdvance.hidden = true;
+    if (storyVnActions) storyVnActions.hidden = true;
+    if (storyVnText) {
+      storyVnText.textContent = '';
+      storyVnText.classList.add('tutorial-text--typing');
+    }
+
+    let charIdx = 0;
+    storyVnTimer = setInterval(() => {
+      charIdx += 1;
+      if (storyVnText) {
+        storyVnText.textContent = text.slice(0, charIdx);
+      }
+      if (charIdx >= text.length) {
+        finishStoryVnLine();
+      }
+    }, COVER_VN_SPEED_MS);
+  }
+
+  function handleStoryVnInteraction(e) {
+    if (e && e.target && e.target.closest('button')) return;
+    if (storyVnIsTyping) {
+      finishStoryVnLine();
+      return;
+    }
+    const chapter = getChapterData(state.currentGame || 1);
+    if (state.storyBeat < chapter.beats.length - 1) {
+      state.storyBeat += 1;
+      saveState();
+      playSfx('advance');
+      renderStory();
+    }
+  }
+
+  if (storyVnStage) {
+    storyVnStage.addEventListener('click', handleStoryVnInteraction);
+    storyVnStage.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        handleStoryVnInteraction();
+      }
     });
-    beatDots.forEach((dot, idx) => {
-      dot.classList.toggle('beat-dot--active', idx <= state.storyBeat);
-    });
-    btnStoryNext.textContent = state.storyBeat >= storyBeats.length - 1 ? '¡A jugar!' : 'Continuar';
+  }
+
+  let chapterIntroRunning = false;
+
+  function playChapterIntro(chapterNum, onDone) {
+    if (!chapterIntroOverlay) {
+      onDone();
+      return;
+    }
+    if (chapterIntroRunning) return;
+    chapterIntroRunning = true;
+
+    const chapter = getChapterData(chapterNum);
+    if (chapterIntroEyebrow) chapterIntroEyebrow.textContent = chapter.eyebrow;
+    if (chapterIntroTitle) chapterIntroTitle.textContent = chapter.title;
+    if (chapterIntroImg) {
+      chapterIntroImg.src = chapter.img;
+      chapterIntroImg.alt = chapter.guideName;
+    }
+
+    chapterIntroOverlay.classList.remove('chapter-intro-overlay--out');
+    chapterIntroOverlay.hidden = false;
+
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      onDone();
+      chapterIntroOverlay.classList.add('chapter-intro-overlay--out');
+      setTimeout(() => {
+        chapterIntroOverlay.hidden = true;
+        chapterIntroOverlay.classList.remove('chapter-intro-overlay--out');
+        chapterIntroRunning = false;
+      }, 350);
+    };
+
+    const onKey = (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        document.removeEventListener('keydown', onKey);
+        finish();
+      }
+    };
+
+    document.addEventListener('keydown', onKey);
+    chapterIntroOverlay.addEventListener(
+      'click',
+      () => {
+        document.removeEventListener('keydown', onKey);
+        finish();
+      },
+      { once: true }
+    );
   }
 
   btnStart.addEventListener('click', () => {
     startMusicOnce();
-    playSfx('advance');
-    goToScene('story');
+    playSfx('unlock');
+    state.currentGame = 1;
+    state.storyBeat = 0;
+    playChapterIntro(1, () => {
+      goToScene('story');
+    });
   });
+
+  let waitingStartCountdown = false;
+
+  function playGameStartCountdown(onDone) {
+    if (!gameCountdownOverlay || !gameCountdownNum) {
+      onDone();
+      return;
+    }
+    const steps = ['3', '2', '1', '¡Ya!'];
+    let idx = 0;
+    gameCountdownOverlay.hidden = false;
+
+    const showStep = () => {
+      const val = steps[idx];
+      gameCountdownNum.textContent = val;
+      gameCountdownNum.classList.remove('game-countdown-num--pop');
+      void gameCountdownNum.offsetWidth;
+      gameCountdownNum.classList.add('game-countdown-num--pop');
+
+      if (val === '¡Ya!') {
+        playNote(880, 0.22, 0, 0.08);
+      } else {
+        playNote(523.25, 0.14, 0, 0.06);
+      }
+
+      idx += 1;
+      if (idx < steps.length) {
+        setTimeout(showStep, 680);
+      } else {
+        setTimeout(() => {
+          gameCountdownOverlay.hidden = true;
+          onDone();
+        }, 580);
+      }
+    };
+
+    showStep();
+  }
 
   btnStoryNext.addEventListener('click', () => {
     startMusicOnce();
     playSfx('advance');
-    if (state.storyBeat < storyBeats.length - 1) {
-      state.storyBeat += 1;
-      saveState();
-      renderStory();
-    } else {
-      goToScene('games');
-    }
+    const g = state.currentGame || 1;
+    gameGuideDismissed[g] = true;
+    waitingStartCountdown = true;
+    goToScene('games');
+    playGameStartCountdown(() => {
+      waitingStartCountdown = false;
+      if (state.scene === 'games' && state.currentGame === 1) {
+        startCatchGame();
+      } else if (state.scene === 'games' && state.currentGame === 2) {
+        startSnakeGame();
+      }
+    });
   });
 
   // -----------------------------
@@ -535,22 +666,307 @@
     gameFeedback.hidden = false;
   }
 
+  let modalMode = 'win';
+  let alertFocusEl = null;
+
   function completeGame(gameNum, successMsg) {
     state.gameSolved[gameNum] = true;
     saveState();
     playSfx('success');
-    showGameFeedback(successMsg, 'success');
-    gameNextArea.hidden = false;
-    btnNextGame.textContent = gameNum === 3 ? 'Seguir el brillo dorado' : 'Siguiente reto';
-    gameStepDots.forEach((dot) => {
-      const stepNum = Number(dot.dataset.step);
-      dot.classList.toggle('game-step--done', Boolean(state.gameSolved[stepNum]));
+    modalMode = 'win';
+
+    const guide = GAME_GUIDES[gameNum] || GAME_GUIDES[1];
+    if (gameWinModal) {
+      if (winModalImg) {
+        winModalImg.hidden = true;
+      }
+      if (winModalKey) {
+        winModalKey.hidden = false;
+        winModalKey.classList.remove('win-modal-key--anim');
+        void winModalKey.offsetWidth;
+        winModalKey.classList.add('win-modal-key--anim');
+      }
+      if (winModalKeyBadge) {
+        winModalKeyBadge.textContent = `Llave ${gameNum} de 3`;
+        winModalKeyBadge.hidden = false;
+      }
+      if (winModalTitle) {
+        winModalTitle.textContent = '¡Conseguiste una llave!';
+      }
+      if (winModalMsg) {
+        winModalMsg.textContent = successMsg;
+      }
+      if (btnWinContinue) {
+        const span = btnWinContinue.querySelector('span');
+        if (span) span.textContent = 'Continuar';
+      }
+      gameWinModal.hidden = false;
+      const rect = gameWinModal.getBoundingClientRect();
+      spawnSparkles(rect.width / 2, rect.height / 2);
+    } else {
+      showGameFeedback(successMsg, 'success');
+      gameNextArea.hidden = false;
+    }
+  }
+
+  function showRetryModal(
+    gameNum,
+    title = '¡Sigue intentando!',
+    msg = 'No pasa nada, inténtalo una vez más.'
+  ) {
+    modalMode = 'retry';
+    const guide = GAME_GUIDES[gameNum] || GAME_GUIDES[1];
+    if (gameWinModal) {
+      if (winModalKey) {
+        winModalKey.hidden = true;
+      }
+      if (winModalKeyBadge) {
+        winModalKeyBadge.hidden = true;
+      }
+      if (winModalImg) {
+        winModalImg.hidden = false;
+        winModalImg.src = guide.img;
+        winModalImg.alt = guide.name;
+      }
+      if (winModalTitle) {
+        winModalTitle.textContent = title;
+      }
+      if (winModalMsg) {
+        winModalMsg.textContent = msg;
+      }
+      if (btnWinContinue) {
+        const span = btnWinContinue.querySelector('span');
+        if (span) span.textContent = 'Reintentar';
+      }
+      gameWinModal.hidden = false;
+    }
+  }
+
+  const TYPEWRITER_SPEED_MS = 28;
+
+  const GAME_GUIDES = {
+    1: {
+      name: 'Rosita Fresita',
+      img: 'imagenes/Personajes/Rosita.png',
+      lines: [
+        '¡Holiii, Dianita! Unos bloques de hielo navideño bloquearon el camino del taller.',
+        'Desliza tu dedo para mover la barra mágica, hacer rebotar la bolita y derribar los 12 bloques.',
+      ],
+    },
+    2: {
+      name: 'Chopper',
+      img: 'imagenes/Personajes/Chooper.png',
+      lines: [
+        '¡Nuestro gusanito navideño tiene muchísima hambre!',
+        'Guíalo deslizando tu dedo o con las flechas para comer 10 manzanas sin chocar.',
+      ],
+    },
+    3: {
+      name: 'El Grinch',
+      img: 'imagenes/Personajes/Grinch.png',
+      lines: [
+        'Jajaja… hice 7 travesuras escondidas en esta escena navideña.',
+        'Compara las dos imágenes y toca las 7 diferencias en la imagen B… ¡si es que puedes!',
+      ],
+    },
+  };
+
+  let gameGuideDismissed = { 1: false, 2: false, 3: false };
+  let vnLineIndex = 0;
+  let vnIsTyping = false;
+  let vnTimer = null;
+  let vnCurrentLines = [];
+
+  function finishCurrentVnLine() {
+    if (vnTimer) {
+      clearInterval(vnTimer);
+      vnTimer = null;
+    }
+    vnIsTyping = false;
+    if (gameGuideText) {
+      gameGuideText.textContent = vnCurrentLines[vnLineIndex] || '';
+    }
+    if (vnAdvanceIndicator) vnAdvanceIndicator.hidden = false;
+  }
+
+  function startVnTypewriter(text) {
+    if (vnTimer) clearInterval(vnTimer);
+    vnIsTyping = true;
+    if (vnAdvanceIndicator) vnAdvanceIndicator.hidden = true;
+    if (gameGuideText) gameGuideText.textContent = '';
+
+    let charIdx = 0;
+    vnTimer = setInterval(() => {
+      charIdx += 1;
+      if (gameGuideText) {
+        gameGuideText.textContent = text.slice(0, charIdx);
+      }
+      if (charIdx >= text.length) {
+        finishCurrentVnLine();
+      }
+    }, TYPEWRITER_SPEED_MS);
+  }
+
+  function showGameGuideOverlay(gameNum) {
+    if (!gameGuideOverlay || state.gameSolved[gameNum] || gameGuideDismissed[gameNum]) {
+      if (gameGuideOverlay) gameGuideOverlay.hidden = true;
+      return false;
+    }
+    const info = GAME_GUIDES[gameNum];
+    if (!info) return false;
+
+    if (gameGuideImg) {
+      gameGuideImg.src = info.img;
+      gameGuideImg.alt = info.name;
+    }
+    if (gameGuideNameplate) {
+      gameGuideNameplate.textContent = info.name;
+    }
+
+    vnCurrentLines = info.lines.map((line) => line.replace('Dianita', CFG.nombreElla || 'Dianita'));
+    vnLineIndex = 0;
+    gameGuideOverlay.hidden = false;
+    startVnTypewriter(vnCurrentLines[0]);
+    return true;
+  }
+
+  function handleVnInteraction() {
+    if (!gameGuideOverlay || gameGuideOverlay.hidden) return;
+
+    if (vnIsTyping) {
+      finishCurrentVnLine();
+      return;
+    }
+
+    if (vnLineIndex < vnCurrentLines.length - 1) {
+      vnLineIndex += 1;
+      playSfx('advance');
+      startVnTypewriter(vnCurrentLines[vnLineIndex]);
+      return;
+    }
+
+    gameGuideOverlay.hidden = true;
+    const g = state.currentGame;
+    gameGuideDismissed[g] = true;
+    playSfx('advance');
+    if (g === 1) startCatchGame();
+  }
+
+  if (gameGuideOverlay) {
+    gameGuideOverlay.addEventListener('click', handleVnInteraction);
+    gameGuideOverlay.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        handleVnInteraction();
+      }
     });
+  }
+
+  function playGameToChapterTransition(nextChapterNum) {
+    if (!chapterTransitionCurtain) {
+      playChapterIntro(nextChapterNum, () => goToScene('story'));
+      return;
+    }
+    chapterTransitionCurtain.classList.remove('chapter-transition-curtain--out');
+    chapterTransitionCurtain.hidden = false;
+
+    setTimeout(() => {
+      playChapterIntro(nextChapterNum, () => {
+        goToScene('story');
+      });
+      chapterTransitionCurtain.classList.add('chapter-transition-curtain--out');
+      setTimeout(() => {
+        chapterTransitionCurtain.hidden = true;
+        chapterTransitionCurtain.classList.remove('chapter-transition-curtain--out');
+      }, 450);
+    }, 420);
+  }
+
+  function advanceFromGames() {
+    if (gameWinModal) gameWinModal.hidden = true;
+    if (state.currentGame < 3) {
+      playSfx('unlock');
+      state.currentGame += 1;
+      state.storyBeat = 0;
+      saveState();
+      playGameToChapterTransition(state.currentGame);
+    } else {
+      playSfx('advance');
+      stopCatchGame();
+      stopSnakeLoop();
+      goToScene('key');
+    }
+  }
+
+  function showLetterAlertModal(msg, focusEl = null) {
+    modalMode = 'alert';
+    alertFocusEl = focusEl;
+    if (gameWinModal) {
+      if (winModalKey) winModalKey.hidden = true;
+      if (winModalKeyBadge) winModalKeyBadge.hidden = true;
+      if (winModalImg) {
+        winModalImg.hidden = false;
+        winModalImg.src = 'imagenes/Personajes/Terrifer.png';
+        winModalImg.alt = 'Terrifier';
+      }
+      if (winModalTitle) {
+        winModalTitle.textContent = '¡Revisa tu carta!';
+      }
+      if (winModalMsg) {
+        winModalMsg.textContent = msg;
+      }
+      if (btnWinContinue) {
+        const span = btnWinContinue.querySelector('span');
+        if (span) span.textContent = 'Entendido';
+      }
+      gameWinModal.hidden = false;
+    }
+  }
+
+  if (btnWinContinue) {
+    btnWinContinue.addEventListener('click', () => {
+      if (modalMode === 'alert') {
+        if (gameWinModal) gameWinModal.hidden = true;
+        if (alertFocusEl && typeof alertFocusEl.focus === 'function') {
+          alertFocusEl.focus();
+        }
+        alertFocusEl = null;
+        return;
+      }
+      if (modalMode === 'retry') {
+        if (gameWinModal) gameWinModal.hidden = true;
+        gameFeedback.hidden = true;
+        if (state.currentGame === 2) {
+          startSnakeGame();
+        } else {
+          startCatchGame();
+        }
+        return;
+      }
+      advanceFromGames();
+    });
+  }
+
+  function prepareGameBackdrop(g) {
+    Object.entries(gamePanels).forEach(([num, panel]) => {
+      panel.hidden = Number(num) !== g;
+    });
+    if (gameWinModal) gameWinModal.hidden = true;
+    if (gameFeedback) gameFeedback.hidden = true;
+    if (gameNextArea) gameNextArea.hidden = true;
+    if (g === 1) {
+      stopCatchGame();
+      resetCatchState();
+      drawCatchFrame();
+    } else if (g === 2) {
+      drawSnakeBoard();
+    }
   }
 
   function renderGames() {
     const g = state.currentGame;
-    gameProgressText.textContent = `Reto ${g} de 3`;
+    if (gameWinModal) gameWinModal.hidden = true;
+    if (gameProgressText) gameProgressText.textContent = `Reto ${g} de 3`;
 
     Object.entries(gamePanels).forEach(([num, panel]) => {
       panel.hidden = Number(num) !== g;
@@ -570,51 +986,99 @@
       showGameFeedback('¡Reto superado! Puedes avanzar al siguiente paso.', 'success');
     }
 
-    if (g === 1) startCatchGame();
-    else stopCatchGame();
+    const overlayShown = showGameGuideOverlay(g);
 
-    if (g === 2) drawSnakeBoard();
-    else stopSnakeLoop();
-  }
-
-  btnNextGame.addEventListener('click', () => {
-    playSfx('advance');
-    if (state.currentGame < 3) {
-      state.currentGame += 1;
-      saveState();
-      renderGames();
+    if (g === 1) {
+      if (overlayShown || waitingStartCountdown) {
+        stopCatchGame();
+        resetCatchState();
+        drawCatchFrame();
+      } else {
+        startCatchGame();
+      }
     } else {
       stopCatchGame();
-      stopSnakeLoop();
-      goToScene('key');
     }
-  });
+
+    if (g === 2) {
+      if (overlayShown || waitingStartCountdown) {
+        stopSnakeLoop();
+        drawSnakeBoard();
+      } else {
+        startSnakeGame();
+      }
+    } else {
+      stopSnakeLoop();
+    }
+  }
+
+  btnNextGame.addEventListener('click', advanceFromGames);
 
   // =========================================================
-  // JUEGO 1: CANASTA ATRAPA COPOS DE NIEVE (Meta: 12)
+  // JUEGO 1: ROMPEBLOQUES NAVIDEÑO (12 Bloques)
   // =========================================================
   const catchCanvas = document.getElementById('catch-canvas');
   const catchCtx = catchCanvas.getContext('2d');
   const catchScoreEl = document.getElementById('catch-score');
-  const btnCatchRestart = document.getElementById('btn-catch-restart');
-  const btnBasketLeft = document.getElementById('btn-basket-left');
-  const btnBasketRight = document.getElementById('btn-basket-right');
+  const catchLivesEl = document.getElementById('catch-lives');
 
   let catchRaf = null;
-  let catchScore = 0;
-  let basketX = 170;
-  const basketW = 84;
-  const basketH = 24;
-  let fallingItems = [];
+  let catchGameOver = false;
+  let bricksBroken = 0;
+  let catchLives = 3;
+  let paddleX = 125;
+  const paddleW = 108;
+  const paddleH = 16;
+  let ball = { x: 180, y: 380, dx: 2.0, dy: -2.4, r: 9, launched: false };
+  let bricks = [];
+  let brickParticles = [];
   let catchKeys = { left: false, right: false };
-  let catchSpawnTick = 0;
+
+  const BRICK_COLORS = ['#FF7EB3', '#FFD166', '#4CD995'];
+
+  function renderCatchLives() {
+    if (!catchLivesEl) return;
+    catchLivesEl.textContent = '❤️'.repeat(Math.max(0, catchLives)) + '🖤'.repeat(Math.max(0, 3 - catchLives));
+  }
+
+  function buildBricks() {
+    bricks = [];
+    const cols = 4;
+    const rows = 3;
+    const pad = 10;
+    const bw = (catchCanvas.width - pad * (cols + 1)) / cols;
+    const bh = 28;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        bricks.push({
+          x: pad + c * (bw + pad),
+          y: 26 + r * (bh + 10),
+          w: bw,
+          h: bh,
+          color: BRICK_COLORS[r % BRICK_COLORS.length],
+          alive: true,
+        });
+      }
+    }
+  }
 
   function resetCatchState() {
-    catchScore = 0;
+    bricksBroken = 0;
+    catchLives = 3;
+    catchGameOver = false;
     catchScoreEl.textContent = '0';
-    basketX = (catchCanvas.width - basketW) / 2;
-    fallingItems = [];
-    catchSpawnTick = 0;
+    renderCatchLives();
+    paddleX = (catchCanvas.width - paddleW) / 2;
+    ball = {
+      x: paddleX + paddleW / 2,
+      y: catchCanvas.height - 48,
+      dx: (Math.random() < 0.5 ? -1 : 1) * 2.0,
+      dy: -2.4,
+      r: 9,
+      launched: true,
+    };
+    brickParticles = [];
+    buildBricks();
   }
 
   function startCatchGame() {
@@ -626,9 +1090,10 @@
     }
     resetCatchState();
     const loop = () => {
+      if (catchGameOver) return;
       updateCatchGame();
       drawCatchFrame();
-      if (!state.gameSolved[1] && state.scene === 'games' && state.currentGame === 1) {
+      if (!catchGameOver && !state.gameSolved[1] && state.scene === 'games' && state.currentGame === 1) {
         catchRaf = requestAnimationFrame(loop);
       }
     };
@@ -642,103 +1107,182 @@
     }
   }
 
-  function updateCatchGame() {
-    if (catchKeys.left) basketX -= 6;
-    if (catchKeys.right) basketX += 6;
-    basketX = Math.max(8, Math.min(catchCanvas.width - basketW - 8, basketX));
-
-    catchSpawnTick += 1;
-    if (catchSpawnTick % 32 === 0) {
-      fallingItems.push({
-        x: 24 + Math.random() * (catchCanvas.width - 48),
-        y: -16,
-        speed: 2.1 + Math.random() * 1.4,
-        kind: Math.random() < 0.72 ? '❄️' : '🎁',
+  function spawnBrickBurst(cx, cy, color) {
+    for (let i = 0; i < 8; i++) {
+      const ang = (Math.PI * 2 * i) / 8;
+      brickParticles.push({
+        x: cx,
+        y: cy,
+        dx: Math.cos(ang) * (1.5 + Math.random() * 2),
+        dy: Math.sin(ang) * (1.5 + Math.random() * 2),
+        alpha: 1,
+        color,
       });
     }
+  }
 
-    const basketY = catchCanvas.height - 38;
-    for (let i = fallingItems.length - 1; i >= 0; i--) {
-      const item = fallingItems[i];
-      item.y += item.speed;
+  function updateCatchGame() {
+    if (catchKeys.left) paddleX -= 6.5;
+    if (catchKeys.right) paddleX += 6.5;
+    paddleX = Math.max(8, Math.min(catchCanvas.width - paddleW - 8, paddleX));
 
+    ball.x += ball.dx;
+    ball.y += ball.dy;
+
+    // Rebote en paredes
+    if (ball.x - ball.r <= 0) {
+      ball.x = ball.r;
+      ball.dx = Math.abs(ball.dx);
+    } else if (ball.x + ball.r >= catchCanvas.width) {
+      ball.x = catchCanvas.width - ball.r;
+      ball.dx = -Math.abs(ball.dx);
+    }
+    if (ball.y - ball.r <= 0) {
+      ball.y = ball.r;
+      ball.dy = Math.abs(ball.dy);
+    }
+
+    // Rebote en la barra
+    const paddleY = catchCanvas.height - 34;
+    if (
+      ball.dy > 0 &&
+      ball.y + ball.r >= paddleY &&
+      ball.y - ball.r <= paddleY + paddleH &&
+      ball.x >= paddleX - 6 &&
+      ball.x <= paddleX + paddleW + 6
+    ) {
+      const hitOffset = (ball.x - (paddleX + paddleW / 2)) / (paddleW / 2);
+      ball.dx = hitOffset * 2.8;
+      ball.dy = -Math.abs(ball.dy);
+      ball.y = paddleY - ball.r;
+      playNote(520, 0.08, 0, 0.04);
+    }
+
+    // Si cae abajo, pierde una vida; al perder las 3 vidas muestra modal de reintento
+    if (ball.y - ball.r > catchCanvas.height) {
+      catchLives -= 1;
+      renderCatchLives();
+      playSfx('error');
+      if (catchLives <= 0) {
+        catchGameOver = true;
+        stopCatchGame();
+        showRetryModal(1);
+        return;
+      }
+      ball.x = paddleX + paddleW / 2;
+      ball.y = paddleY - ball.r - 4;
+      ball.dx = (Math.random() < 0.5 ? -1 : 1) * 2.0;
+      ball.dy = -2.4;
+    }
+
+    // Colisión con los 12 bloques
+    for (let i = 0; i < bricks.length; i++) {
+      const b = bricks[i];
+      if (!b.alive) continue;
       if (
-        item.y >= basketY - 8 &&
-        item.y <= basketY + basketH &&
-        item.x >= basketX - 10 &&
-        item.x <= basketX + basketW + 10
+        ball.x + ball.r >= b.x &&
+        ball.x - ball.r <= b.x + b.w &&
+        ball.y + ball.r >= b.y &&
+        ball.y - ball.r <= b.y + b.h
       ) {
-        fallingItems.splice(i, 1);
-        catchScore += 1;
-        catchScoreEl.textContent = String(catchScore);
+        b.alive = false;
+        ball.dy = -ball.dy;
+        bricksBroken += 1;
+        catchScoreEl.textContent = String(bricksBroken);
+        spawnBrickBurst(b.x + b.w / 2, b.y + b.h / 2, b.color);
         playSfx('catch');
-        if (catchScore >= 12) {
-          completeGame(1, '¡Genial, Dianita! Atrapaste los 12 copos y regalos navideños.');
+
+        if (bricksBroken >= 12) {
+          drawCatchFrame();
+          completeGame(1, '¡Derribaste los 12 bloques navideños con mucha puntería!');
           return;
         }
-      } else if (item.y > catchCanvas.height + 20) {
-        fallingItems.splice(i, 1);
+        break;
       }
+    }
+
+    for (let j = brickParticles.length - 1; j >= 0; j--) {
+      const p = brickParticles[j];
+      p.x += p.dx;
+      p.y += p.dy;
+      p.alpha -= 0.04;
+      if (p.alpha <= 0) brickParticles.splice(j, 1);
     }
   }
 
   function drawCatchFrame() {
     catchCtx.clearRect(0, 0, catchCanvas.width, catchCanvas.height);
 
-    catchCtx.fillStyle = 'rgba(235, 244, 255, 0.16)';
-    catchCtx.fillRect(0, catchCanvas.height - 16, catchCanvas.width, 16);
-
-    catchCtx.font = '24px sans-serif';
-    catchCtx.textAlign = 'center';
-    catchCtx.textBaseline = 'middle';
-    fallingItems.forEach((item) => {
-      catchCtx.fillText(item.kind, item.x, item.y);
+    // Bloques festivos
+    bricks.forEach((b) => {
+      if (!b.alive) return;
+      catchCtx.fillStyle = b.color;
+      catchCtx.beginPath();
+      if (typeof catchCtx.roundRect === 'function') {
+        catchCtx.roundRect(b.x, b.y, b.w, b.h, 8);
+      } else {
+        catchCtx.rect(b.x, b.y, b.w, b.h);
+      }
+      catchCtx.fill();
+      catchCtx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+      catchCtx.fillRect(b.x + 6, b.y + 3, b.w - 12, 4);
     });
 
-    const by = catchCanvas.height - 38;
-    catchCtx.fillStyle = '#B52B37';
+    // Partículas al romper bloques
+    brickParticles.forEach((p) => {
+      catchCtx.globalAlpha = Math.max(0, p.alpha);
+      catchCtx.fillStyle = p.color;
+      catchCtx.beginPath();
+      catchCtx.arc(p.x, p.y, 3.5, 0, Math.PI * 2);
+      catchCtx.fill();
+    });
+    catchCtx.globalAlpha = 1;
+
+    // Barra deslizante
+    const py = catchCanvas.height - 34;
+    catchCtx.fillStyle = '#D83182';
+    catchCtx.strokeStyle = '#FFE0A3';
+    catchCtx.lineWidth = 2.5;
     catchCtx.beginPath();
-    catchCtx.roundRect(basketX, by, basketW, basketH, 8);
+    if (typeof catchCtx.roundRect === 'function') {
+      catchCtx.roundRect(paddleX, py, paddleW, paddleH, 8);
+    } else {
+      catchCtx.rect(paddleX, py, paddleW, paddleH);
+    }
     catchCtx.fill();
-    catchCtx.strokeStyle = '#F6C95B';
-    catchCtx.lineWidth = 3;
     catchCtx.stroke();
+
+    // Bolita luminosa
+    catchCtx.fillStyle = '#FFF7FB';
+    catchCtx.shadowColor = '#FF9CC8';
+    catchCtx.shadowBlur = 12;
+    catchCtx.beginPath();
+    catchCtx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+    catchCtx.fill();
+    catchCtx.shadowBlur = 0;
   }
 
+  function moveBasketToClientX(clientX) {
+    const rect = catchCanvas.getBoundingClientRect();
+    const relX = ((clientX - rect.left) / rect.width) * catchCanvas.width;
+    paddleX = Math.max(8, Math.min(catchCanvas.width - paddleW - 8, relX - paddleW / 2));
+  }
+
+  catchCanvas.addEventListener('pointerdown', (e) => moveBasketToClientX(e.clientX));
   catchCanvas.addEventListener('pointermove', (e) => {
     if (e.buttons === 0 && e.pointerType === 'mouse') return;
-    const rect = catchCanvas.getBoundingClientRect();
-    const relX = ((e.clientX - rect.left) / rect.width) * catchCanvas.width;
-    basketX = Math.max(8, Math.min(catchCanvas.width - basketW - 8, relX - basketW / 2));
+    moveBasketToClientX(e.clientX);
   });
-
-  catchCanvas.addEventListener('pointerdown', (e) => {
-    const rect = catchCanvas.getBoundingClientRect();
-    const relX = ((e.clientX - rect.left) / rect.width) * catchCanvas.width;
-    basketX = Math.max(8, Math.min(catchCanvas.width - basketW - 8, relX - basketW / 2));
-  });
-
-  const bindHoldButton = (btn, keyName) => {
-    btn.addEventListener('pointerdown', () => {
-      catchKeys[keyName] = true;
-    });
-    btn.addEventListener('pointerup', () => {
-      catchKeys[keyName] = false;
-    });
-    btn.addEventListener('pointerleave', () => {
-      catchKeys[keyName] = false;
-    });
-  };
-  bindHoldButton(btnBasketLeft, 'left');
-  bindHoldButton(btnBasketRight, 'right');
-
-  btnCatchRestart.addEventListener('click', () => {
-    state.gameSolved[1] = false;
-    saveState();
-    gameFeedback.hidden = true;
-    gameNextArea.hidden = true;
-    startCatchGame();
-  });
+  catchCanvas.addEventListener(
+    'touchmove',
+    (e) => {
+      if (e.touches && e.touches[0]) {
+        e.preventDefault();
+        moveBasketToClientX(e.touches[0].clientX);
+      }
+    },
+    { passive: false }
+  );
 
   // =========================================================
   // JUEGO 2: EL GUSANITO NAVIDEÑO (Meta: 10 Manzanas)
@@ -746,18 +1290,18 @@
   const snakeCanvas = document.getElementById('snake-canvas');
   const snakeCtx = snakeCanvas.getContext('2d');
   const snakeScoreEl = document.getElementById('snake-score');
-  const btnSnakeStart = document.getElementById('btn-snake-start');
 
-  const GRID = 16;
-  const CELL = snakeCanvas.width / GRID;
+  const CELL = 30;
+  const GRID_X = Math.floor(snakeCanvas.width / CELL);
+  const GRID_Y = Math.floor(snakeCanvas.height / CELL);
   let snake = [
-    { x: 6, y: 8 },
-    { x: 5, y: 8 },
     { x: 4, y: 8 },
+    { x: 3, y: 8 },
+    { x: 2, y: 8 },
   ];
   let snakeDir = { x: 1, y: 0 };
   let nextDir = { x: 1, y: 0 };
-  let apple = { x: 11, y: 8 };
+  let apple = { x: 8, y: 8 };
   let snakeApples = 0;
   let snakeTimer = null;
 
@@ -765,8 +1309,8 @@
     let pos;
     do {
       pos = {
-        x: Math.floor(Math.random() * GRID),
-        y: Math.floor(Math.random() * GRID),
+        x: 1 + Math.floor(Math.random() * Math.max(1, GRID_X - 2)),
+        y: 1 + Math.floor(Math.random() * Math.max(1, GRID_Y - 2)),
       };
     } while (snake.some((seg) => seg.x === pos.x && seg.y === pos.y));
     apple = pos;
@@ -785,9 +1329,9 @@
     gameFeedback.hidden = true;
     gameNextArea.hidden = true;
     snake = [
-      { x: 6, y: 8 },
-      { x: 5, y: 8 },
       { x: 4, y: 8 },
+      { x: 3, y: 8 },
+      { x: 2, y: 8 },
     ];
     snakeDir = { x: 1, y: 0 };
     nextDir = { x: 1, y: 0 };
@@ -796,7 +1340,7 @@
     spawnApple();
     drawSnakeBoard();
 
-    snakeTimer = setInterval(stepSnake, 165);
+    snakeTimer = setInterval(stepSnake, 240);
   }
 
   function stepSnake() {
@@ -806,13 +1350,13 @@
       y: snake[0].y + snakeDir.y,
     };
 
-    const hitWall = head.x < 0 || head.x >= GRID || head.y < 0 || head.y >= GRID;
+    const hitWall = head.x < 0 || head.x >= GRID_X || head.y < 0 || head.y >= GRID_Y;
     const hitSelf = snake.some((seg) => seg.x === head.x && seg.y === head.y);
 
     if (hitWall || hitSelf) {
       stopSnakeLoop();
       playSfx('error');
-      showGameFeedback('¡Ups, chocó el gusanito! Pulsa "Comenzar / Reiniciar" para intentarlo de nuevo.', 'error');
+      showRetryModal(2, '¡Ups, chocó el gusanito!', 'No pasa nada, inténtalo una vez más.');
       return;
     }
 
@@ -839,15 +1383,17 @@
   function drawSnakeBoard() {
     snakeCtx.clearRect(0, 0, snakeCanvas.width, snakeCanvas.height);
 
-    snakeCtx.strokeStyle = 'rgba(255,255,255,0.05)';
-    for (let i = 0; i <= GRID; i++) {
+    snakeCtx.strokeStyle = 'rgba(255,255,255,0.06)';
+    for (let i = 0; i <= GRID_X; i++) {
       snakeCtx.beginPath();
       snakeCtx.moveTo(i * CELL, 0);
       snakeCtx.lineTo(i * CELL, snakeCanvas.height);
       snakeCtx.stroke();
+    }
+    for (let j = 0; j <= GRID_Y; j++) {
       snakeCtx.beginPath();
-      snakeCtx.moveTo(0, i * CELL);
-      snakeCtx.lineTo(snakeCanvas.width, i * CELL);
+      snakeCtx.moveTo(0, j * CELL);
+      snakeCtx.lineTo(snakeCanvas.width, j * CELL);
       snakeCtx.stroke();
     }
 
@@ -859,26 +1405,48 @@
     snakeCtx.fill();
     snakeCtx.fillStyle = '#4CD995';
     snakeCtx.beginPath();
-    snakeCtx.ellipse(ax + 3, ay - 6, 4, 2.2, -0.5, 0, Math.PI * 2);
+    snakeCtx.ellipse(ax + 4, ay - 9, 5.5, 3, -0.5, 0, Math.PI * 2);
     snakeCtx.fill();
 
     snake.forEach((seg, idx) => {
       const cx = seg.x * CELL + 2;
       const cy = seg.y * CELL + 2;
       const size = CELL - 4;
-      snakeCtx.fillStyle = idx === 0 ? '#68B833' : idx % 2 === 0 ? '#4CD995' : '#D32F2F';
+      snakeCtx.fillStyle = idx === 0 ? '#E7AD73' : idx % 2 === 0 ? '#DDA066' : '#D62839';
       snakeCtx.beginPath();
-      snakeCtx.roundRect(cx, cy, size, size, 6);
+      snakeCtx.roundRect(cx, cy, size, size, 8);
       snakeCtx.fill();
 
       if (idx === 0) {
-        snakeCtx.fillStyle = '#FFF';
-        snakeCtx.fillRect(cx + 2, cy - 2, size - 4, 4);
-        snakeCtx.fillStyle = '#C62828';
+        // Astas de reno de Chopper
+        snakeCtx.strokeStyle = '#7C4B27';
+        snakeCtx.lineWidth = 2.8;
+        snakeCtx.lineCap = 'round';
         snakeCtx.beginPath();
-        snakeCtx.moveTo(cx + 3, cy - 2);
-        snakeCtx.lineTo(cx + size / 2, cy - 9);
-        snakeCtx.lineTo(cx + size - 3, cy - 2);
+        snakeCtx.moveTo(cx + 4, cy + 2);
+        snakeCtx.lineTo(cx - 2, cy - 7);
+        snakeCtx.moveTo(cx + size - 4, cy + 2);
+        snakeCtx.lineTo(cx + size + 2, cy - 7);
+        snakeCtx.stroke();
+
+        // Gorro rojo navideño con borde blanco
+        snakeCtx.fillStyle = '#D62839';
+        snakeCtx.beginPath();
+        snakeCtx.roundRect(cx + 1, cy - 6, size - 2, 9, 4);
+        snakeCtx.fill();
+        snakeCtx.fillStyle = '#FFF8FC';
+        snakeCtx.fillRect(cx + 1, cy, size - 2, 4);
+
+        // Ojos y nariz azul característica de Chopper
+        snakeCtx.fillStyle = '#1E1018';
+        snakeCtx.beginPath();
+        snakeCtx.arc(cx + size * 0.3, cy + size * 0.54, 2.2, 0, Math.PI * 2);
+        snakeCtx.arc(cx + size * 0.7, cy + size * 0.54, 2.2, 0, Math.PI * 2);
+        snakeCtx.fill();
+
+        snakeCtx.fillStyle = '#2B7FFF';
+        snakeCtx.beginPath();
+        snakeCtx.arc(cx + size * 0.5, cy + size * 0.74, 3, 0, Math.PI * 2);
         snakeCtx.fill();
       }
     });
@@ -891,36 +1459,61 @@
     if (dirName === 'RIGHT' && snakeDir.x !== -1) nextDir = { x: 1, y: 0 };
   }
 
-  btnSnakeStart.addEventListener('click', startSnakeGame);
-
-  document.querySelectorAll('.dpad__btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      if (!snakeTimer && !state.gameSolved[2]) startSnakeGame();
-      setSnakeDirection(btn.dataset.dir);
-    });
-  });
-
   let touchStart = null;
-  snakeCanvas.addEventListener('pointerdown', (e) => {
+  const snakeSwipeArea = gamePanels[2] || snakeCanvas;
+
+  function handleSnakeSwipeMove(clientX, clientY) {
+    if (!touchStart || waitingStartCountdown || state.currentGame !== 2) return;
+    const dx = clientX - touchStart.x;
+    const dy = clientY - touchStart.y;
+    if (Math.abs(dx) < 18 && Math.abs(dy) < 18) return;
+
+    if (!snakeTimer && !state.gameSolved[2]) startSnakeGame();
+    if (Math.abs(dx) > Math.abs(dy)) {
+      setSnakeDirection(dx > 0 ? 'RIGHT' : 'LEFT');
+    } else {
+      setSnakeDirection(dy > 0 ? 'DOWN' : 'UP');
+    }
+    touchStart = { x: clientX, y: clientY };
+  }
+
+  snakeSwipeArea.addEventListener(
+    'touchstart',
+    (e) => {
+      if (e.touches && e.touches[0]) {
+        touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      }
+    },
+    { passive: true }
+  );
+
+  snakeSwipeArea.addEventListener(
+    'touchmove',
+    (e) => {
+      if (e.touches && e.touches[0]) {
+        e.preventDefault();
+        handleSnakeSwipeMove(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    },
+    { passive: false }
+  );
+
+  snakeSwipeArea.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch') return;
     touchStart = { x: e.clientX, y: e.clientY };
   });
-  snakeCanvas.addEventListener('pointerup', (e) => {
-    if (!touchStart) return;
-    const dx = e.clientX - touchStart.x;
-    const dy = e.clientY - touchStart.y;
-    if (Math.abs(dx) > 18 || Math.abs(dy) > 18) {
-      if (!snakeTimer && !state.gameSolved[2]) startSnakeGame();
-      if (Math.abs(dx) > Math.abs(dy)) {
-        setSnakeDirection(dx > 0 ? 'RIGHT' : 'LEFT');
-      } else {
-        setSnakeDirection(dy > 0 ? 'DOWN' : 'UP');
-      }
-    }
+
+  snakeSwipeArea.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch' || !touchStart) return;
+    handleSnakeSwipeMove(e.clientX, e.clientY);
+  });
+
+  snakeSwipeArea.addEventListener('pointerup', () => {
     touchStart = null;
   });
 
   document.addEventListener('keydown', (e) => {
-    if (!isAdventureUnlocked() || state.scene !== 'games') return;
+    if (state.scene !== 'games' || waitingStartCountdown) return;
 
     if (state.currentGame === 1) {
       if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') catchKeys.left = true;
@@ -994,18 +1587,195 @@
   });
 
   // -----------------------------
-  // Escena 4: Hallazgo de la llave
+  // Escena 4: Cofre con 3 candados y 3 llaves
   // -----------------------------
+  let chestSequenceRunning = false;
+  let chestOpened = false;
+
+  function playChestUnlockSequence() {
+    if (!chestStage || state.keyUnlocked || chestSequenceRunning) return;
+    chestSequenceRunning = true;
+    chestOpened = false;
+
+    chestStage.classList.remove('chest-stage--ready', 'chest-stage--opening');
+    if (goldenKeyBtn) goldenKeyBtn.disabled = true;
+    if (chestTapCta) chestTapCta.hidden = true;
+    if (chestInstruction) {
+      chestInstruction.textContent = 'Tus 3 llaves están abriendo los candados del baúl…';
+    }
+
+    chestKeys.forEach((k) => k && k.classList.remove('chest-flying-key--go', 'chest-flying-key--done'));
+    chestLocks.forEach((l) => l && l.classList.remove('chest-lock--unlocked'));
+
+    [0, 1, 2].forEach((idx) => {
+      setTimeout(() => {
+        const keyEl = chestKeys[idx];
+        const lockEl = chestLocks[idx];
+        if (keyEl) keyEl.classList.add('chest-flying-key--go');
+
+        setTimeout(() => {
+          if (lockEl) lockEl.classList.add('chest-lock--unlocked');
+          if (keyEl) keyEl.classList.add('chest-flying-key--done');
+          if (chestStage) {
+            chestStage.classList.remove('chest-stage--hit');
+            void chestStage.offsetWidth;
+            chestStage.classList.add('chest-stage--hit');
+          }
+          playSfx('catch');
+          if (lockEl) {
+            const rect = lockEl.getBoundingClientRect();
+            spawnSparkles(rect.left + rect.width / 2, rect.top + rect.height / 2);
+          }
+
+          if (idx === 2) {
+            setTimeout(() => {
+              chestStage.classList.add('chest-stage--ready');
+              if (goldenKeyBtn) goldenKeyBtn.disabled = false;
+              if (chestTapCta) chestTapCta.hidden = false;
+              if (chestInstruction) {
+                chestInstruction.textContent = '¡Los 3 candados se abrieron! Toca el baúl para abrirlo.';
+              }
+              chestSequenceRunning = false;
+            }, 350);
+          }
+        }, 420);
+      }, 450 + idx * 650);
+    });
+  }
+
   function renderKeyScene() {
     keyStageFind.hidden = state.keyUnlocked;
     keyStageUnlocked.hidden = !state.keyUnlocked;
+    if (!state.keyUnlocked) {
+      playChestUnlockSequence();
+    }
+  }
+
+  let chestVideoFinished = false;
+  let chestVideoWatchdog = null;
+
+  function stopChestVideoWatchdog() {
+    if (chestVideoWatchdog) {
+      clearInterval(chestVideoWatchdog);
+      chestVideoWatchdog = null;
+    }
+  }
+
+  function finishChestVideo() {
+    if (chestVideoFinished || !chestVideoOverlay || chestVideoOverlay.hidden) return;
+    chestVideoFinished = true;
+    stopChestVideoWatchdog();
+    if (chestVideoPlayer) chestVideoPlayer.pause();
+
+    if (chestWhiteCurtain) {
+      chestWhiteCurtain.classList.remove('chest-white-curtain--out');
+      chestWhiteCurtain.hidden = false;
+    }
+
+    setTimeout(() => {
+      chestVideoOverlay.hidden = true;
+      chestVideoOverlay.classList.remove('chest-video-overlay--out');
+      state.keyUnlocked = true;
+      saveState();
+      renderKeyScene();
+      playSfx('unlock');
+
+      if (keyStageUnlocked) {
+        keyStageUnlocked.classList.remove('key-stage--reveal');
+        void keyStageUnlocked.offsetWidth;
+        keyStageUnlocked.classList.add('key-stage--reveal');
+        const rect = keyStageUnlocked.getBoundingClientRect();
+        spawnSparkles(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      }
+
+      if (chestWhiteCurtain) {
+        chestWhiteCurtain.classList.add('chest-white-curtain--out');
+        setTimeout(() => {
+          chestWhiteCurtain.hidden = true;
+          chestWhiteCurtain.classList.remove('chest-white-curtain--out');
+        }, 750);
+      }
+    }, 450);
+  }
+
+  function startChestVideo() {
+    if (!chestVideoOverlay || !chestVideoPlayer) {
+      state.keyUnlocked = true;
+      saveState();
+      renderKeyScene();
+      return;
+    }
+    chestVideoFinished = false;
+    stopChestVideoWatchdog();
+    chestVideoOverlay.classList.remove('chest-video-overlay--out');
+    chestVideoOverlay.hidden = false;
+    if (chestVideoPlayer.currentTime > 0) {
+      chestVideoPlayer.currentTime = 0;
+    }
+    chestVideoPlayer.muted = false;
+    chestVideoPlayer.playbackRate = 1;
+    if (chestVideoProgressFill) chestVideoProgressFill.style.width = '0%';
+
+    const tryPlay = () => {
+      chestVideoPlayer.play().catch(() => {
+        chestVideoPlayer.muted = true;
+        chestVideoPlayer.play().catch(() => {});
+      });
+    };
+
+    tryPlay();
+    chestVideoWatchdog = setInterval(() => {
+      if (chestVideoFinished || chestVideoOverlay.hidden) {
+        stopChestVideoWatchdog();
+        return;
+      }
+      if (chestVideoPlayer.ended) {
+        finishChestVideo();
+        return;
+      }
+      if (chestVideoPlayer.paused) {
+        tryPlay();
+      }
+    }, 400);
+  }
+
+  if (chestVideoPlayer) {
+    chestVideoPlayer.addEventListener('timeupdate', () => {
+      if (chestVideoProgressFill && chestVideoPlayer.duration > 0) {
+        const pct = (chestVideoPlayer.currentTime / chestVideoPlayer.duration) * 100;
+        chestVideoProgressFill.style.width = `${pct}%`;
+      }
+    });
+    chestVideoPlayer.addEventListener('stalled', () => {
+      if (!chestVideoFinished && !chestVideoOverlay.hidden && !chestVideoPlayer.ended) {
+        chestVideoPlayer.play().catch(() => {});
+      }
+    });
+    chestVideoPlayer.addEventListener('ended', finishChestVideo);
+    chestVideoPlayer.addEventListener('error', () => {
+      if (chestVideoPlayer.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) {
+        finishChestVideo();
+      }
+    });
   }
 
   goldenKeyBtn.addEventListener('click', () => {
-    state.keyUnlocked = true;
-    saveState();
+    if (goldenKeyBtn.disabled || chestOpened) return;
+    chestOpened = true;
+    goldenKeyBtn.disabled = true;
+    if (chestTapCta) chestTapCta.hidden = true;
+    if (chestVideoPlayer) chestVideoPlayer.load();
+    if (chestStage) {
+      chestStage.classList.remove('chest-stage--ready');
+      chestStage.classList.add('chest-stage--opening');
+    }
     playSfx('unlock');
-    renderKeyScene();
+    const rect = goldenKeyBtn.getBoundingClientRect();
+    spawnSparkles(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+    setTimeout(() => {
+      startChestVideo();
+    }, 900);
   });
 
   btnOpenLetter.addEventListener('click', () => {
@@ -1016,15 +1786,53 @@
   // -----------------------------
   // Escena 5: Carta de deseos
   // -----------------------------
+  function normalizeWishItem(wish) {
+    if (typeof wish === 'string') {
+      return { text: wish, link: '', imageData: '' };
+    }
+    return {
+      text: (wish && wish.text) || '',
+      link: (wish && wish.link) || '',
+      imageData: (wish && wish.imageData) || '',
+    };
+  }
+
   function renderWishes() {
     wishesList.innerHTML = '';
-    state.draft.wishes.forEach((wish, idx) => {
+    state.draft.wishes.forEach((rawWish, idx) => {
+      const wish = normalizeWishItem(rawWish);
       const li = document.createElement('li');
       li.className = 'wish-item';
 
+      const body = document.createElement('div');
+      body.style.flex = '1 1 auto';
+
       const span = document.createElement('span');
       span.className = 'wish-item__text';
-      span.textContent = `${idx + 1}. ${wish}`;
+      span.textContent = `${idx + 1}. ${wish.text}`;
+      body.appendChild(span);
+
+      if (wish.link || wish.imageData) {
+        const meta = document.createElement('div');
+        meta.className = 'wish-item-meta';
+        if (wish.imageData) {
+          const thumb = document.createElement('img');
+          thumb.src = wish.imageData;
+          thumb.alt = wish.text;
+          thumb.className = 'wish-item-thumb';
+          meta.appendChild(thumb);
+        }
+        if (wish.link) {
+          const a = document.createElement('a');
+          a.href = wish.link;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.className = 'wish-item-link';
+          a.textContent = '🔗 Ver referencia';
+          meta.appendChild(a);
+        }
+        body.appendChild(meta);
+      }
 
       const removeBtn = document.createElement('button');
       removeBtn.type = 'button';
@@ -1037,36 +1845,216 @@
         renderWishes();
       });
 
-      li.append(span, removeBtn);
+      li.append(body, removeBtn);
       wishesList.appendChild(li);
+    });
+  }
+
+  let letterGuideDismissed = false;
+  let letterVnLineIndex = 0;
+  let letterVnIsTyping = false;
+  let letterVnTimer = null;
+
+  function getLetterGuideLines() {
+    const ella = CFG.nombreElla || 'Dianita';
+    return [
+      `Jejeje… qué sorpresa encontrarte aquí, ${ella}. Creíste que ya habías terminado… pero antes de tu carta, escucha bien.`,
+      'Llena tus datos, agrega tus deseos con su link o foto si quieres, y marca la casilla antes de enviarla… ¡si te atreves! Jajaja.',
+    ];
+  }
+
+  function finishLetterVnLine() {
+    if (letterVnTimer) {
+      clearInterval(letterVnTimer);
+      letterVnTimer = null;
+    }
+    letterVnIsTyping = false;
+    const lines = getLetterGuideLines();
+    if (letterVnText) {
+      letterVnText.classList.remove('tutorial-text--typing');
+      letterVnText.textContent = lines[letterVnLineIndex] || '';
+    }
+    const isLast = letterVnLineIndex >= lines.length - 1;
+    if (letterVnAdvance) letterVnAdvance.hidden = isLast;
+    if (letterVnActions) letterVnActions.hidden = !isLast;
+  }
+
+  function startLetterVnTypewriter(text) {
+    if (letterVnTimer) clearInterval(letterVnTimer);
+    letterVnIsTyping = true;
+    if (letterVnAdvance) letterVnAdvance.hidden = true;
+    if (letterVnActions) letterVnActions.hidden = true;
+    if (letterVnText) {
+      letterVnText.textContent = '';
+      letterVnText.classList.add('tutorial-text--typing');
+    }
+
+    let charIdx = 0;
+    letterVnTimer = setInterval(() => {
+      charIdx += 1;
+      if (letterVnText) {
+        letterVnText.textContent = text.slice(0, charIdx);
+      }
+      if (charIdx >= text.length) {
+        finishLetterVnLine();
+      }
+    }, COVER_VN_SPEED_MS);
+  }
+
+  function showLetterGuideOverlay() {
+    if (!letterGuideOverlay) return;
+    const lines = getLetterGuideLines();
+    letterVnLineIndex = 0;
+    document.body.style.overflow = 'hidden';
+    letterGuideOverlay.hidden = false;
+    startLetterVnTypewriter(lines[0]);
+  }
+
+  function handleLetterVnInteraction(e) {
+    if (e && e.target && e.target.closest('button')) return;
+    if (letterVnIsTyping) {
+      finishLetterVnLine();
+      return;
+    }
+    const lines = getLetterGuideLines();
+    if (letterVnLineIndex < lines.length - 1) {
+      letterVnLineIndex += 1;
+      playSfx('advance');
+      startLetterVnTypewriter(lines[letterVnLineIndex]);
+    }
+  }
+
+  if (letterVnStage) {
+    letterVnStage.addEventListener('click', handleLetterVnInteraction);
+    letterVnStage.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        handleLetterVnInteraction();
+      }
+    });
+  }
+
+  if (btnLetterGuideStart) {
+    btnLetterGuideStart.addEventListener('click', () => {
+      letterGuideDismissed = true;
+      document.body.style.overflow = '';
+      if (letterGuideOverlay) letterGuideOverlay.hidden = true;
+      playSfx('advance');
     });
   }
 
   function renderLetterScene() {
     inputName.value = state.draft.senderName || '';
-    inputFreeText.value = state.draft.freeText || '';
+    if (inputAge) inputAge.value = state.draft.age || '';
+    if (inputCity) inputCity.value = state.draft.city || '';
+    const savedBehavior = state.draft.behavior || 'Excelente';
+    behaviorRadios.forEach((r) => {
+      r.checked = r.value === savedBehavior;
+    });
     inputExtra.value = state.draft.extraMessage || '';
     renderWishes();
 
     letterForm.hidden = state.letterSent;
     letterSuccess.hidden = !state.letterSent;
+
+    if (letterGuideOverlay) {
+      if (!state.letterSent && !letterGuideDismissed) {
+        showLetterGuideOverlay();
+      } else {
+        letterGuideOverlay.hidden = true;
+      }
+    }
+  }
+
+  let pendingWishImageData = '';
+
+  function clearPendingWishImage() {
+    pendingWishImageData = '';
+    if (inputWishImage) inputWishImage.value = '';
+    if (wishImgPreview) wishImgPreview.src = '';
+    if (wishImgPreviewWrap) wishImgPreviewWrap.hidden = true;
+  }
+
+  function resizeImageToDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 700;
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL('image/jpeg', 0.78));
+        };
+        img.onerror = reject;
+        img.src = reader.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  if (inputWishImage) {
+    inputWishImage.addEventListener('change', async () => {
+      const file = inputWishImage.files && inputWishImage.files[0];
+      if (!file) {
+        clearPendingWishImage();
+        return;
+      }
+      try {
+        pendingWishImageData = await resizeImageToDataUrl(file);
+        if (wishImgPreview) wishImgPreview.src = pendingWishImageData;
+        if (wishImgPreviewWrap) wishImgPreviewWrap.hidden = false;
+      } catch {
+        clearPendingWishImage();
+      }
+    });
+  }
+
+  if (btnClearWishImg) {
+    btnClearWishImg.addEventListener('click', clearPendingWishImage);
   }
 
   function addWishFromInput() {
     const val = inputWish.value.trim();
-    if (!val) return;
-    if (state.draft.wishes.length >= 30) {
-      letterError.textContent = 'Puedes agregar hasta 30 deseos en la lista.';
-      letterError.hidden = false;
-      return;
+    if (!val) {
+      playSfx('error');
+      showLetterAlertModal('Escribe tu deseo antes de agregarlo a la lista.', inputWish);
+      return false;
+    }
+    const linkVal = inputWishLink ? inputWishLink.value.trim().slice(0, 500) : '';
+    if (linkVal && !/^https?:\/\/.+/i.test(linkVal)) {
+      playSfx('error');
+      showLetterAlertModal('El link de referencia debe empezar con http:// o https://.', inputWishLink);
+      return false;
     }
     letterError.hidden = true;
-    state.draft.wishes.push(val.slice(0, 300));
+    state.draft.wishes.push({
+      text: val.slice(0, 300),
+      link: linkVal,
+      imageData: pendingWishImageData,
+    });
     inputWish.value = '';
+    if (inputWishLink) inputWishLink.value = '';
+    clearPendingWishImage();
     saveState();
     playSfx('advance');
     renderWishes();
     inputWish.focus();
+    return true;
   }
 
   btnAddWish.addEventListener('click', addWishFromInput);
@@ -1079,12 +2067,23 @@
 
   [
     [inputName, 'senderName'],
-    [inputFreeText, 'freeText'],
+    [inputAge, 'age'],
+    [inputCity, 'city'],
     [inputExtra, 'extraMessage'],
   ].forEach(([el, key]) => {
+    if (!el) return;
     el.addEventListener('input', () => {
       state.draft[key] = el.value;
       saveState();
+    });
+  });
+
+  behaviorRadios.forEach((radio) => {
+    radio.addEventListener('change', () => {
+      if (radio.checked) {
+        state.draft.behavior = radio.value;
+        saveState();
+      }
     });
   });
 
@@ -1092,18 +2091,38 @@
     e.preventDefault();
     letterError.hidden = true;
 
-    const hasWishes = state.draft.wishes.length > 0;
-    const hasFreeText = inputFreeText.value.trim().length > 0;
+    if (inputWish && inputWish.value.trim()) {
+      const added = addWishFromInput();
+      if (!added) return;
+    }
 
-    if (!hasWishes && !hasFreeText) {
-      letterError.textContent = 'Agrega al menos un deseo a la lista o escribe un mensaje en tu carta antes de enviarla.';
-      letterError.hidden = false;
+    if (!inputName.value.trim()) {
+      playSfx('error');
+      showLetterAlertModal('Escribe tu nombre en la carta antes de enviarla.', inputName);
+      return;
+    }
+
+    if (inputAge && !inputAge.value.trim()) {
+      playSfx('error');
+      showLetterAlertModal('Indica tu edad en la carta antes de enviarla.', inputAge);
+      return;
+    }
+
+    if (inputCity && !inputCity.value.trim()) {
+      playSfx('error');
+      showLetterAlertModal('Escribe en qué ciudad vives antes de enviar tu carta.', inputCity);
+      return;
+    }
+
+    if (state.draft.wishes.length === 0) {
+      playSfx('error');
+      showLetterAlertModal('Agrega al menos un deseo a tu lista antes de enviar tu carta.', inputWish);
       return;
     }
 
     if (!inputConsent.checked) {
-      letterError.textContent = 'Marca la casilla de consentimiento para confirmar el envío por correo.';
-      letterError.hidden = false;
+      playSfx('error');
+      showLetterAlertModal('Marca la casilla para confirmar el envío de tu carta al Polo Norte.', inputConsent);
       return;
     }
 
@@ -1116,8 +2135,11 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           senderName: inputName.value.trim(),
+          age: inputAge ? inputAge.value.trim() : '',
+          city: inputCity ? inputCity.value.trim() : '',
+          behavior:
+            (behaviorRadios.find((r) => r.checked) || {}).value || state.draft.behavior || 'Excelente',
           wishes: state.draft.wishes,
-          freeText: inputFreeText.value.trim(),
           extraMessage: inputExtra.value.trim(),
           consent: inputConsent.checked,
           honey: inputHoney.value,
@@ -1136,8 +2158,7 @@
       renderLetterScene();
     } catch (err) {
       playSfx('error');
-      letterError.textContent = `${err.message} Tu carta sigue guardada aquí para que puedas reintentarlo.`;
-      letterError.hidden = false;
+      showLetterAlertModal(`${err.message} Tu carta sigue guardada aquí para que puedas reintentarlo.`);
     } finally {
       btnSendLetter.disabled = false;
       btnSendLetter.textContent = 'Enviar mi carta a Santa';
@@ -1224,83 +2245,8 @@
     requestAnimationFrame(loop);
   }
 
-  // -----------------------------
-  // Video de entrada (sorpresa.mp4) con transición mágica al contador
-  // -----------------------------
-  function finishIntroVideo() {
-    if (!introVideoScreen || introVideoScreen.hidden) return;
-    if (transitionCurtain) {
-      transitionCurtain.hidden = false;
-      setTimeout(() => {
-        transitionCurtain.hidden = true;
-      }, 1250);
-    }
-
-    introVideoScreen.classList.add('intro-video-screen--fadeout');
-    if (introVideoPlayer) introVideoPlayer.pause();
-
-    if (scenes.countdown) {
-      scenes.countdown.classList.remove('scene--enter-from-video');
-      void scenes.countdown.offsetWidth;
-      scenes.countdown.classList.add('scene--enter-from-video');
-      const rect = scenes.countdown.getBoundingClientRect();
-      spawnSparkles(rect.width / 2, rect.height / 3);
-    }
-
-    startMusicOnce();
-    setTimeout(() => {
-      introVideoScreen.hidden = true;
-      introVideoScreen.classList.remove('intro-video-screen--fadeout');
-    }, 850);
-  }
-
-  async function initIntroVideo() {
-    if (isAdventureUnlocked() || !CFG.introVideo || !introVideoScreen || !introVideoPlayer) return;
-    introVideoScreen.hidden = false;
-    introVideoPlayer.src = CFG.introVideo;
-    introVideoPlayer.muted = false;
-    introVideoPlayer.volume = 1;
-
-    try {
-      await introVideoPlayer.play();
-    } catch {
-      // El navegador bloqueó reproducción automática con sonido: pedir un clic/toque para reproducir con audio
-      if (introTapOverlay) {
-        introTapOverlay.hidden = false;
-        introTapOverlay.addEventListener(
-          'click',
-          async () => {
-            introTapOverlay.hidden = true;
-            introVideoPlayer.muted = false;
-            introVideoPlayer.volume = 1;
-            try {
-              await introVideoPlayer.play();
-            } catch {
-              introVideoPlayer.muted = true;
-              introVideoPlayer.play().catch(() => {});
-            }
-          },
-          { once: true }
-        );
-      }
-    }
-
-    introVideoPlayer.addEventListener('timeupdate', () => {
-      if (introProgressFill && introVideoPlayer.duration > 0) {
-        const pct = (introVideoPlayer.currentTime / introVideoPlayer.duration) * 100;
-        introProgressFill.style.width = `${pct}%`;
-      }
-    });
-
-    introVideoPlayer.addEventListener('ended', finishIntroVideo, { once: true });
-    introVideoPlayer.addEventListener('error', finishIntroVideo, { once: true });
-  }
-
   // Inicialización
   applyPersonalization();
-  loadPublicConfig();
-  loadWaitingVideos();
   renderScene();
-  initIntroVideo();
   initSnow();
 })();
