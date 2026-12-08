@@ -928,7 +928,7 @@
     }
   }
 
-  function showLetterAlertModal(msg, focusEl = null) {
+  function showLetterAlertModal(msg, focusEl = null, title = '¡Revisa tu carta!') {
     modalMode = 'alert';
     alertFocusEl = focusEl;
     if (gameWinModal) {
@@ -940,7 +940,7 @@
         winModalImg.alt = 'Terrifier';
       }
       if (winModalTitle) {
-        winModalTitle.textContent = '¡Revisa tu carta!';
+        winModalTitle.textContent = title;
       }
       if (winModalMsg) {
         winModalMsg.textContent = msg;
@@ -2190,7 +2190,11 @@
       renderLetterScene();
     } catch (err) {
       playSfx('error');
-      showLetterAlertModal(`${err.message} Tu carta sigue guardada aquí para que puedas reintentarlo.`);
+      showLetterAlertModal(
+        `${err.message} Tu carta sigue guardada aquí para que puedas reintentarlo.`,
+        null,
+        '¡Ups! Hubo un problema'
+      );
     } finally {
       btnSendLetter.disabled = false;
       btnSendLetter.textContent = 'Enviar mi carta a Santa';

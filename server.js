@@ -41,13 +41,17 @@ const letterLimiter = rateLimit({
 
 function isEmailProviderConfigured() {
   const recipient = (process.env.RECIPIENT_EMAIL || '').trim();
+  const resendKey = (process.env.RESEND_API_KEY || '').trim();
   const host = (process.env.SMTP_HOST || '').trim();
   const user = (process.env.SMTP_USER || '').trim();
   const pass = (process.env.SMTP_PASS || '').trim();
 
   if (!recipient || recipient === '[CORREO DESTINO]') return false;
+  if (resendKey && resendKey !== 're_tu_api_key') return true;
   if (!host || !user || !pass) return false;
-  if (user === 'tu-correo@gmail.com' || pass === 'tu-contrasena-de-aplicacion') return false;
+  if (user === 'tu-correo@gmail.com' || pass === 'tu-contrasena-de-aplicacion' || pass === 're_tu_api_key') {
+    return false;
+  }
   return true;
 }
 
@@ -146,16 +150,6 @@ app.post('/api/send-letter', letterLimiter, async (req, res) => {
         error: 'No pudimos enviar tu carta en este momento. Inténtalo de nuevo en unos minutos.',
       });
     }
-
-    const transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
-      port: Number(process.env.SMTP_PORT) || 465,
-      secure: String(process.env.SMTP_SECURE || 'true').toLowerCase() === 'true',
-      auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS,
-      },
-    });
 
     const displayAuthor = senderName || 'Tu persona especial';
     const displayAge = age || '___';
@@ -285,17 +279,63 @@ app.post('/api/send-letter', letterLimiter, async (req, res) => {
       </div>
     `;
 
-    const info = await transporter.sendMail({
-      from: sender,
-      to: recipient,
-      subject: `Carta de Navidad de ${displayAuthor}`,
-      text: textBody,
-      html: htmlBody,
-      attachments: emailAttachments,
-    });
+    const isResend =
+      Boolean((process.env.RESEND_API_KEY || '').trim()) ||
+      (process.env.SMTP_HOST || '').trim().toLowerCase() === 'smtp.resend.com';
 
-    if (!info || !info.messageId) {
-      throw new Error('El proveedor no confirmó el envío.');
+    if (isResend) {
+      const apiKey = (process.env.RESEND_API_KEY || process.env.SMTP_PASS || '').trim();
+      const resendPayload = {
+        from: sender || 'onboarding@resend.dev',
+        to: [recipient],
+        subject: `Carta de Navidad de ${displayAuthor}`,
+        text: textBody,
+        html: htmlBody,
+      };
+      if (emailAttachments.length > 0) {
+        resendPayload.attachments = emailAttachments.map((a) => ({
+          filename: a.filename,
+          content: a.content.toString('base64'),
+          content_id: a.cid,
+        }));
+      }
+
+      const resendRes = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(resendPayload),
+      });
+
+      const resendData = await resendRes.json().catch(() => ({}));
+      if (!resendRes.ok || !resendData.id) {
+        throw new Error(resendData.message || `Resend respondió con estado ${resendRes.status}`);
+      }
+    } else {
+      const transporter = nodemailer.createTransport({
+        host: process.env.SMTP_HOST,
+        port: Number(process.env.SMTP_PORT) || 465,
+        secure: String(process.env.SMTP_SECURE || 'true').toLowerCase() === 'true',
+        auth: {
+          user: process.env.SMTP_USER,
+          pass: process.env.SMTP_PASS,
+        },
+      });
+
+      const info = await transporter.sendMail({
+        from: sender,
+        to: recipient,
+        subject: `Carta de Navidad de ${displayAuthor}`,
+        text: textBody,
+        html: htmlBody,
+        attachments: emailAttachments,
+      });
+
+      if (!info || !info.messageId) {
+        throw new Error('El proveedor no confirmó el envío.');
+      }
     }
 
     return res.json({
