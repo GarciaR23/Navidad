@@ -1,6 +1,6 @@
-require('dotenv').config();
-const fs = require('fs');
 const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '.env') });
+const fs = require('fs');
 const express = require('express');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
@@ -139,11 +139,11 @@ app.post('/api/send-letter', letterLimiter, async (req, res) => {
     }
 
     if (!isEmailProviderConfigured()) {
+      console.error('EMAIL_NOT_CONFIGURED: faltan variables RECIPIENT_EMAIL/SMTP_* en el entorno.');
       return res.status(503).json({
         ok: false,
         code: 'EMAIL_NOT_CONFIGURED',
-        error:
-          'El servicio de correo aún no está configurado en el servidor. Revisa el archivo .env siguiendo la guía README.',
+        error: 'No pudimos enviar tu carta en este momento. Inténtalo de nuevo en unos minutos.',
       });
     }
 
